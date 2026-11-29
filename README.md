@@ -31,7 +31,7 @@ Full tables, learning curves, per-run logs and the list of runs still in progres
 ## Midterm phase: Kaggle runs with the upstream PyTorch port
 
 - The active Kaggle route is the maintained PyTorch Dreamer V1 implementation at `juliusfrost/dreamer-pytorch@ccea6ae4a397a94c328891bd78e81d52dd156cb6`, with its pinned `rlpyt` submodule at `f04f23db1eb7b5915d88401fca67869968a07a37`. The upstream repository is in maintenance mode and is MIT-licensed; its `LICENSE` file is retained in the Kaggle checkout.
-- The earlier TensorFlow 2 route at `danijar/dreamer@56d4d444dfd0582b0e79dab80aebbea74c0ce40d` is retained as historical investigation only. Its Kaggle recovery stopped because the isolated TensorFlow process could not enumerate the system-visible T4 GPUs; it is no longer the execution route.
+- The earlier TensorFlow 2 route at `danijar/dreamer@56d4d444dfd0582b0e79dab80aebbea74c0ce40d` was tried first and abandoned: its Kaggle recovery stopped because the isolated TensorFlow process could not enumerate the system-visible T4 GPUs. Its notebooks, runner and run records were removed from the tree (see [Removed files](docs/removed_files.md)).
 - First validation task: DeepMind Control Suite `cartpole_swingup` with pixel observations.
 - Later tasks: `walker_walk` and `ball_in_cup catch`.
 - The Kaggle experiments in this section were separately bounded single-seed runs. They did not use a
@@ -66,7 +66,7 @@ Upstream:
 
 ## Local preparation
 
-The local machine is Apple Silicon macOS with Python 3.14.6 available through Conda. The historical TensorFlow implementations are retained for audit only. The active Kaggle run uses the fixed PyTorch Dreamer V1 source and the existing Kaggle PyTorch/CUDA environment; it does not reinstall PyTorch. Formal runs should use a Linux GPU environment, with CUDA, driver, and Python versions recorded.
+The local machine is Apple Silicon macOS with Python 3.14.6 available through Conda. The active Kaggle run uses the fixed PyTorch Dreamer V1 source and the existing Kaggle PyTorch/CUDA environment; it does not reinstall PyTorch. Formal runs should use a Linux GPU environment, with CUDA, driver, and Python versions recorded.
 
 Run the dependency-free environment check first:
 
@@ -93,7 +93,7 @@ rendering may require a working graphical backend; the current machine has not
 passed that check. The original Dreamer V1 training environment remains a
 Linux/GPU target and is not replaced by this modern environment probe.
 
-The active Kaggle pilot retrieves the pinned PyTorch source and its `rlpyt` submodule, then uses the upstream `Dreamer` algorithm, agent, replay buffer, RSSM, and DMC wrappers through `scripts/kaggle_pytorch_pilot.py`. It does not reinstall PyTorch or rewrite the algorithm. A small runtime shim records the `TanhBijector` domain/codomain compatibility needed by newer PyTorch distributions. The TensorFlow routes remain only as recorded historical evidence.
+The active Kaggle pilot retrieves the pinned PyTorch source and its `rlpyt` submodule, then uses the upstream `Dreamer` algorithm, agent, replay buffer, RSSM, and DMC wrappers through `scripts/kaggle_pytorch_pilot.py`. It does not reinstall PyTorch or rewrite the algorithm. A small runtime shim records the `TanhBijector` domain/codomain compatibility needed by newer PyTorch distributions.
 
 For a future Linux GPU preflight, use the author's training entry point:
 
@@ -117,3 +117,4 @@ This command has not yet been verified locally or on the cluster and should not 
 - [Overnight result](OVERNIGHT_RESULT.md)
 - [Long-run configuration audit](docs/long_baseline_config_2026-10-24.md)
 - [Handoff record](docs/HANDOFF.md)
+- [Removed files](docs/removed_files.md)
