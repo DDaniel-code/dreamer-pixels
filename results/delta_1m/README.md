@@ -1,0 +1,81 @@
+# Delta runs: Dreamer V1 to 1M environment steps
+
+Dreamer V1 trained from pixels on DeepMind Control `cartpole-swingup` for 1,000 agent episodes (1,022,040 environment steps) on NCSA Delta A40 GPUs, 2026-11-29.
+How the runs were launched is described in [`cluster/delta`](../../cluster/delta).
+
+## Results
+
+Mean ± sample standard deviation of the return over ten evaluation episodes (environment seeds 1000–1009, no exploration noise), at three points of each run.
+
+| Run | Training seed | 0.32M steps | 0.62M steps | 1.02M steps |
+|---|---|---|---|---|
+| Baseline (H=15) | 0 | 403.2 ± 38.0 | 794.2 ± 4.6 | 869.5 ± 0.6 |
+| Baseline (H=15) | 1 | 420.2 ± 36.0 | 822.7 ± 29.8 | 854.3 ± 1.3 |
+| Baseline (H=15) | 2 | 544.7 ± 8.3 | 670.2 ± 49.4 | 866.8 ± 6.6 |
+| Imagination horizon 5 | 0 | 465.5 ± 66.9 | 789.0 ± 4.1 | 865.3 ± 5.2 |
+| Imagination horizon 30 | 0 | 423.1 ± 28.6 | 658.3 ± 30.8 | 794.5 ± 1.1 |
+
+Across the three independent baseline training seeds (mean ± sample standard deviation of the three per-seed means):
+
+| Environment steps | Baseline return | Range |
+|---|---|---|
+| 0.32M | 456.0 ± 77.3 | 403.2 – 544.7 |
+| 0.62M | 762.4 ± 81.1 | 670.2 – 822.7 |
+| 1.02M | 863.5 ± 8.1 | 854.3 – 869.5 |
+
+For reference, the paper's learning curve for this task is at about 800 after 1M steps, and a uniform-random policy scores 59.5 (five episodes).
+
+![Learning curves](figures/learning_curves.png)
+
+What these runs do and do not show:
+
+- The baseline reaches the paper's level, and the three seeds end within 16 points of each other. The spread is much larger earlier in training (77 to 81 points at 0.32M and 0.62M steps).
+- H=5 ends level with the baseline. H=30 ends about 70 points lower and is behind at every stage.
+- Each horizon setting has one training seed so far, so the horizon comparison is not yet a tested difference. At 0.32M and 0.62M steps both horizon runs lie inside or next to the range of the three baseline seeds.
+
+## Setup
+
+- Task: `cartpole-swingup`, 64×64 RGB, action repeat 2, 1,000 environment steps per episode.
+- Code: the team's own PyTorch implementation of Dreamer V1, run unchanged (see [`cluster/delta`](../../cluster/delta/README.md)).
+- Model and optimisation: RSSM with 200 deterministic and 30 stochastic units, batch 50 × 50, world-model learning rate 6e-4, actor and value learning rate 8e-5, free nats 3, discount 0.99, λ 0.95, 100 updates per collected episode, exploration noise 0.3. The full settings of each run are in its `run_config.json`.
+- Environment steps include the 20 initial random episodes (20,040 steps).
+- Software: Python 3.11, torch 2.8.0+cu128, dm_control 1.0.52, mujoco 4.0.1.
+
+## Known differences from the reference implementation
+
+Found by reading the training script against `danijar/dreamer@56d4d44`:
+
+| Aspect | These runs | Reference |
+|---|---|---|
+| Actor initial action standard deviation | about 1 (`softplus(raw + 0.54)`) | 5 |
+| Data before agent training | 20 random episodes, then 6,744 world-model-only updates | 5,000 random steps, then 100 updates |
+| Evaluation during training | one episode every 5 training episodes | separate evaluation episodes at a fixed step interval |
+
+The actor initialisation is tested directly by the `initstd5` runs listed below.
+
+## Files
+
+- `summary.csv`: one row per run and evaluation stage.
+- `summary_by_seed.csv`: mean and spread across training seeds for each experiment and stage.
+- `figures/learning_curves.png`: training and evaluation return against environment steps.
+- `runs/<run>/`:
+  - `run_config.json`: every setting of the run.
+  - `dreamer_returns.csv`: return of every training episode and of the single evaluation episode run every 5 episodes.
+  - `final_eval_ep300.json`, `final_eval_ep600.json`, `final_eval_ep1000.json`: the ten-episode evaluations, with per-episode returns.
+  - `world_model_losses.csv`: image, reward and KL losses during world-model pretraining.
+  - `random_returns.json`: uniform-random policy returns.
+
+The tables and figure are regenerated with `python scripts/summarize_delta_runs.py`.
+Checkpoints, replay episodes and Slurm logs are kept on the cluster and are not in this repository.
+
+## Runs not finished yet
+
+Submitted on 2026-11-29 and waiting in the Slurm queue when this record was written:
+
+| Experiment | Training seeds | Change from the baseline |
+|---|---|---|
+| `h5`, `h30` | 1, 2 | imagination horizon 5 and 30 |
+| `noise06` | 0, 1, 2 | exploration noise 0.6 |
+| `aug` | 0, 1, 2 | random-shift augmentation of training batches |
+| `initstd5` | 0, 1, 2 | actor initial standard deviation 5, as in the reference |
+| `walker` | 0, 1, 2 | task `walker-walk` |

@@ -1,15 +1,41 @@
 # Dreamer from Pixels — CMU 11-785
 
-Phase 1 project: local preparation, Dreamer V1 reproduction review, and GPU cluster workflow preparation.
+Reproduction of Dreamer V1 (Hafner et al., 2019) from pixel observations on the DeepMind Control Suite, for the CMU 11-785 course project.
 
-## Current status
+## Results
+
+`cartpole-swingup`, 64x64 RGB, action repeat 2. Returns are means over ten evaluation episodes (environment seeds 1000-1009).
+
+| Phase | Implementation | Hardware | Training seeds | Environment steps | Evaluation return |
+|---|---|---|---|---|---|
+| Final | Team PyTorch implementation | NCSA Delta, A40 | 3 | 1.02M | 863.5 ± 8.1 across seeds (854.3, 866.8, 869.5) |
+| Midterm | `juliusfrost/dreamer-pytorch` | Kaggle, T4 | 1 | 0.33M | 322.1 ± 9.7 across evaluation episodes |
+| Midterm | `juliusfrost/dreamer-pytorch` | Kaggle, T4 | 1 | 0.10M | 181.7 ± 27.6 across evaluation episodes |
+
+The paper's learning curve for this task is at about 800 after 1M steps.
+Full tables, learning curves, per-run logs and the list of runs still in progress are in [`results/delta_1m`](results/delta_1m/README.md).
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `results/delta_1m/` | Final-phase runs on Delta: results tables, learning curves, per-run logs |
+| `cluster/delta/` | Slurm job script and instructions used for the Delta runs |
+| `results/seed0_300k/`, `results/seed2_100k/`, `results/teammate_seed1/` | Midterm-phase Kaggle evidence |
+| `notebooks/` | Kaggle notebooks of the midterm phase |
+| `scripts/` | Kaggle runners, notebook builders, figure and summary scripts |
+| `docs/` | Reproduction protocol, implementation notes, dated Kaggle run records, midterm report source |
+| `output/pdf/` | Midterm report and additional-material PDFs with their LaTeX sources and figures |
+| `configs/`, `tests/` | Reference configuration record and repository checks |
+
+## Midterm phase: Kaggle runs with the upstream PyTorch port
 
 - The active Kaggle route is the maintained PyTorch Dreamer V1 implementation at `juliusfrost/dreamer-pytorch@ccea6ae4a397a94c328891bd78e81d52dd156cb6`, with its pinned `rlpyt` submodule at `f04f23db1eb7b5915d88401fca67869968a07a37`. The upstream repository is in maintenance mode and is MIT-licensed; its `LICENSE` file is retained in the Kaggle checkout.
 - The earlier TensorFlow 2 route at `danijar/dreamer@56d4d444dfd0582b0e79dab80aebbea74c0ce40d` is retained as historical investigation only. Its Kaggle recovery stopped because the isolated TensorFlow process could not enumerate the system-visible T4 GPUs; it is no longer the execution route.
 - First validation task: DeepMind Control Suite `cartpole_swingup` with pixel observations.
 - Later tasks: `walker_walk` and `ball_in_cup catch`.
-- This project does not connect to the university server or submit remote jobs. The
-  Kaggle experiment was a separately bounded single-seed run.
+- The Kaggle experiments in this section were separately bounded single-seed runs. They did not use a
+  cluster; the later cluster runs are described under Results above.
 - The active PyTorch route passed its cartpole_swingup gate: pixel/reset/action-repeat
   checks, ten real updates, parameter-change checks, checkpoint save, and
   fresh-process evaluation. It then completed one 100,000-environment-step
@@ -80,6 +106,8 @@ This command has not yet been verified locally or on the cluster and should not 
 
 ## Documentation
 
+- [Delta 1M-step results](results/delta_1m/README.md)
+- [Running on NCSA Delta](cluster/delta/README.md)
 - [Reproduction protocol](docs/reproduction_protocol.md)
 - [Implementation differences](docs/implementation_differences.md)
 - [Paper-to-code map](docs/paper_to_code.md)
