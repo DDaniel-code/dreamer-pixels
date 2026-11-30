@@ -33,6 +33,43 @@ What these runs do and do not show:
 - H=5 ends level with the baseline. H=30 ends about 70 points lower and is behind at every stage.
 - Each horizon setting has one training seed so far, so the horizon comparison is not yet a tested difference. At 0.32M and 0.62M steps both horizon runs lie inside or next to the range of the three baseline seeds.
 
+## Open-loop prediction
+
+Does the learned latent model predict several steps ahead without seeing images?
+Each trained world model is given 5 frames, then predicts the next 45 agent steps (90 simulator steps) from the recorded actions alone.
+Predicted frames and rewards are compared with the recorded ones.
+Test data are episodes collected by the other four training runs (20 per run, evenly spaced over training), so none of the 800 test windows per model was in that model's replay buffer.
+
+Mean over the three baseline models at 1.02M steps. Image error is the mean squared error per pixel, in units of 10⁻³, with pixel values in [0, 1]. Reward error is the absolute error; the reward per agent step lies in [0, 2].
+
+| Prediction step | Image: open loop | Image: repeat last frame | Image: sees every frame | Reward: open loop | Reward: repeat last reward | Reward: sees every frame |
+|---|---|---|---|---|---|---|
+| 1 | 0.06 | 0.43 | 0.03 | 0.024 | 0.075 | 0.022 |
+| 5 | 0.33 | 1.20 | 0.03 | 0.030 | 0.154 | 0.018 |
+| 15 | 1.27 | 2.25 | 0.03 | 0.076 | 0.360 | 0.016 |
+| 30 | 2.35 | 2.63 | 0.04 | 0.214 | 0.528 | 0.016 |
+| 45 | 2.94 | 2.71 | 0.04 | 0.395 | 0.514 | 0.015 |
+
+Per model, open loop only:
+
+| Model (run @ agent episodes) | Image error, step 15 | Image error, step 30 | Reward error, step 15 | Reward error, step 30 |
+|---|---|---|---|---|
+| Baseline seed 0 @ 300 | 1.61 | 2.55 | 0.151 | 0.444 |
+| Baseline seed 0 @ 600 | 1.43 | 2.48 | 0.095 | 0.308 |
+| Baseline seed 0 @ 1000 | 1.18 | 2.24 | 0.065 | 0.193 |
+| Baseline seed 1 @ 1000 | 1.45 | 2.72 | 0.089 | 0.233 |
+| Baseline seed 2 @ 1000 | 1.17 | 2.10 | 0.074 | 0.215 |
+| H=5 seed 0 @ 1000 | 1.50 | 2.78 | 0.080 | 0.251 |
+| H=30 seed 0 @ 1000 | 1.10 | 2.07 | 0.077 | 0.195 |
+
+![Open-loop prediction error](prediction/open_loop_error.png)
+
+- Within the baseline imagination horizon of 15 steps the model is clearly better than repeating the last observation: the reward error is about a fifth of that reference, the image error a bit over half.
+- The error grows with the prediction length. The reward error at step 30 is 2.8 times the error at step 15, and from step 37 on the predicted frames are no closer to the recorded ones than the last seen frame is.
+- The same model gets better as training goes on (baseline seed 0 at 300, 600 and 1,000 episodes).
+- The models trained with H=5 and H=30 are close to the range of the three baseline seeds, with one seed each. These numbers do not show that the horizon setting changes the quality of the world model.
+- Limits of this measurement: the pixel error punishes a sharp pole drawn at a slightly wrong angle as much as a missing pole; each window uses a single sample of the latent state; the recorded actions come from other runs' policies, not from the policy being trained inside imagination.
+
 ## Setup
 
 - Task: `cartpole-swingup`, 64×64 RGB, action repeat 2, 1,000 environment steps per episode.
@@ -58,6 +95,7 @@ The actor initialisation is tested directly by the `initstd5` runs listed below.
 - `summary.csv`: one row per run and evaluation stage.
 - `summary_by_seed.csv`: mean and spread across training seeds for each experiment and stage.
 - `figures/learning_curves.png`: training and evaluation return against environment steps.
+- `prediction/open_loop_summary.csv`: open-loop prediction errors with standard errors at steps 1, 5, 15, 30 and 45; `prediction/open_loop_curves.json` has every step. Produced by `scripts/open_loop_prediction.py`.
 - `runs/<run>/`:
   - `run_config.json`: every setting of the run.
   - `dreamer_returns.csv`: return of every training episode and of the single evaluation episode run every 5 episodes.
