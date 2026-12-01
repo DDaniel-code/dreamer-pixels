@@ -1,6 +1,7 @@
 # Delta runs: Dreamer V1 to 1M environment steps
 
 Dreamer V1 trained from pixels on DeepMind Control `cartpole-swingup` for 1,000 agent episodes (1,022,040 environment steps) on NCSA Delta A40 GPUs, 2026-11-29 and 2026-11-30.
+H=30 seed 1 ran on an AWS A10G GPU on 2026-12-01 with the same script, settings and package versions (see Setup).
 How the runs were launched is described in [`cluster/delta`](../../cluster/delta).
 
 ## Results
@@ -15,6 +16,7 @@ Mean ± sample standard deviation of the return over ten evaluation episodes (en
 | Imagination horizon 5 | 0 | 465.5 ± 66.9 | 789.0 ± 4.1 | 865.3 ± 5.2 |
 | Imagination horizon 5 | 1 | 461.8 ± 17.8 | 818.5 ± 58.2 | 818.6 ± 2.4 |
 | Imagination horizon 30 | 0 | 423.1 ± 28.6 | 658.3 ± 30.8 | 794.5 ± 1.1 |
+| Imagination horizon 30 | 1 | 391.6 ± 20.1 | 769.2 ± 2.5 | 784.5 ± 2.4 |
 
 Across the three independent baseline training seeds (mean ± sample standard deviation of the three per-seed means):
 
@@ -32,8 +34,8 @@ What these runs do and do not show:
 
 - The baseline reaches the paper's level, and the three seeds end within 16 points of each other. The spread is much larger earlier in training (77 to 81 points at 0.32M and 0.62M steps).
 - H=5: seed 0 ends level with the baseline (865.3), seed 1 ends 36 points below the lowest baseline seed (818.6). Two seeds give 842.0 ± 33.0, so H=5 is not shown to match the baseline, and its spread at the end is larger than the baseline's.
-- H=30 (one seed) ends about 70 points below the baseline and is behind at every stage.
-- H=5 has two training seeds and H=30 one, so the horizon comparison is not yet a tested difference. At 0.32M and 0.62M steps all horizon runs lie inside or next to the range of the three baseline seeds.
+- H=30: both seeds end below every baseline seed (794.5 and 784.5; two seeds give 789.5 ± 7.1, about 74 points under the baseline mean; the better H=30 seed is 60 points under the lowest baseline seed). Earlier in training the picture is mixed: at 0.62M steps seed 1 (769.2) is inside the baseline range and seed 0 (658.3) just below it.
+- H=5 and H=30 have two training seeds each, so the horizon comparison is not yet a tested difference. The gap between H=30 and the baseline at 1.02M steps is the most consistent one so far: it is several times the spread within either group. At 0.32M and 0.62M steps all horizon runs lie inside or next to the range of the three baseline seeds.
 
 ## Open-loop prediction
 
@@ -79,6 +81,7 @@ Per model, open loop only:
 - Model and optimisation: RSSM with 200 deterministic and 30 stochastic units, batch 50 × 50, world-model learning rate 6e-4, actor and value learning rate 8e-5, free nats 3, discount 0.99, λ 0.95, 100 updates per collected episode, exploration noise 0.3. The full settings of each run are in its `run_config.json`.
 - Environment steps include the 20 initial random episodes (20,040 steps).
 - Software: Python 3.11, torch 2.8.0+cu128, dm_control 1.0.52, mujoco 4.0.1.
+- Hardware: NVIDIA A40 on Delta for all runs except `delta_h30_s1`, which ran on an AWS `g5.xlarge` (NVIDIA A10G, Python 3.11.0rc1, same torch, dm_control and mujoco versions, same three training stages). The training script file was byte-identical. Results on different GPUs are not bit-for-bit comparable; the difference is treated as part of the seed-to-seed variation.
 
 ## Known differences from the reference implementation
 
@@ -106,16 +109,16 @@ The actor initialisation is tested directly by the `initstd5` runs listed below.
   - `random_returns.json`: uniform-random policy returns.
 
 The tables and figure are regenerated with `python scripts/summarize_delta_runs.py`.
-Checkpoints, replay episodes and Slurm logs are kept on the cluster and are not in this repository.
+Checkpoints, replay episodes and job logs are kept on the cluster (or, for the AWS run, in private storage) and are not in this repository.
 
 ## Runs not finished yet
 
-Submitted on 2026-11-29 and waiting in the Slurm queue when this record was last updated (2026-11-30):
+Submitted on 2026-11-29 and not finished when this record was last updated (2026-12-01). H=30 seed 2 is running on AWS; the others are waiting in the Slurm queue:
 
 | Experiment | Training seeds | Change from the baseline |
 |---|---|---|
 | `h5` | 2 | imagination horizon 5 |
-| `h30` | 1, 2 | imagination horizon 30 |
+| `h30` | 2 | imagination horizon 30 |
 | `noise06` | 0, 1, 2 | exploration noise 0.6 |
 | `aug` | 0, 1, 2 | random-shift augmentation of training batches |
 | `initstd5` | 0, 1, 2 | actor initial standard deviation 5, as in the reference |
