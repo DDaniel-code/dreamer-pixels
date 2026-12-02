@@ -5,6 +5,7 @@ delta_aug_s2,aug,2,,73.0
 delta_base_s0,base,0,1,98.7
 delta_base_s1,base,1,39,88.2
 delta_base_s2,base,2,7,72.9
+delta_basea10g_s2,basea10g,2,5,72.9
 delta_h30_s0,h30,0,18,91.2
 delta_h30_s1,h30,1,29,72.6
 delta_h30_s2,h30,2,297,72.6
