@@ -3,8 +3,9 @@
 Reads the per-run logs under results/delta_1m/runs/<run>/ and writes
   results/delta_1m/summary.csv            one row per run and evaluation stage
   results/delta_1m/summary_by_seed.csv    mean and spread across training seeds
-  results/delta_1m/figures/learning_curves.png          cartpole-swingup runs
-  results/delta_1m/figures/learning_curves_walker.png   walker-walk runs
+  results/delta_1m/figures/learning_curves.png            cartpole-swingup, imagination horizons
+  results/delta_1m/figures/learning_curves_settings.png   cartpole-swingup, other changed settings
+  results/delta_1m/figures/learning_curves_walker.png     walker-walk runs
 
 Usage:
     python scripts/summarize_delta_runs.py [--root results/delta_1m]
@@ -74,13 +75,13 @@ def write_tables(root, runs):
                              f"{min(means):.1f}", f"{max(means):.1f}"])
 
 
-def plot_curves(root, runs, task, filename):
-    """One figure for the runs of one task; walker-walk runs are the experiment named "walker"."""
+def plot_curves(root, runs, task, filename, experiments):
+    """One figure for the listed experiments (the middle part of the run name) of one task."""
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
     labelled = set()
     for run, data in runs.items():
         experiment, _ = split_name(run)
-        if (experiment == "walker") != (task == "walker-walk"):
+        if experiment not in experiments:
             continue
         colour, label = STYLE.get(experiment, ("gray", experiment))
         for ax, kind in zip(axes, ("train", "eval")):
@@ -120,8 +121,10 @@ def main():
     args = parser.parse_args()
     runs = load_runs(args.root)
     write_tables(args.root, runs)
-    plot_curves(args.root, runs, "cartpole-swingup", "learning_curves.png")
-    plot_curves(args.root, runs, "walker-walk", "learning_curves_walker.png")
+    plot_curves(args.root, runs, "cartpole-swingup", "learning_curves.png", ("base", "h5", "h30"))
+    plot_curves(args.root, runs, "cartpole-swingup", "learning_curves_settings.png",
+                ("base", "initstd5", "noise06", "aug"))
+    plot_curves(args.root, runs, "walker-walk", "learning_curves_walker.png", ("walker",))
     print(f"{len(runs)} runs summarised under {args.root}")
 
 

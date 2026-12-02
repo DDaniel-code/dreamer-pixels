@@ -26,6 +26,15 @@ delta_h5_s1,h5,1,1000,1022040,818.6,2.4
 delta_h5_s2,h5,2,300,320640,205.2,32.0
 delta_h5_s2,h5,2,600,621240,466.2,19.2
 delta_h5_s2,h5,2,1000,1022040,786.3,1.9
+delta_initstd5_s0,initstd5,0,300,320640,220.0,24.1
+delta_initstd5_s0,initstd5,0,600,621240,424.3,92.2
+delta_initstd5_s0,initstd5,0,1000,1022040,434.0,44.7
+delta_initstd5_s1,initstd5,1,300,320640,408.4,4.8
+delta_initstd5_s1,initstd5,1,600,621240,591.9,13.2
+delta_initstd5_s1,initstd5,1,1000,1022040,680.2,109.8
+delta_initstd5_s2,initstd5,2,300,320640,452.2,17.6
+delta_initstd5_s2,initstd5,2,600,621240,522.0,21.8
+delta_initstd5_s2,initstd5,2,1000,1022040,867.1,2.8
 delta_walker_s0,walker,0,300,320640,889.4,60.2
 delta_walker_s0,walker,0,600,621240,932.1,34.7
 delta_walker_s0,walker,0,1000,1022040,967.0,17.4

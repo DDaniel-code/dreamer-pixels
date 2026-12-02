@@ -50,6 +50,28 @@ What these runs do and do not show:
 - The two slowest runs are both training seed 2 and both ran on AWS. Runs with the same training seed start from the same 20 random episodes (their `random_returns.json` files are identical) and differ from the world-model pretraining onwards. Neither the shared starting data nor the hardware explains the slow runs on its own: baseline seed 2 started from the same episodes and was the fastest baseline run at 0.32M steps, and H=30 seed 1 also ran on AWS and was not slow. These runs cannot separate the causes further.
 - The horizon comparison is not a tested difference. Both changed horizons have a lower mean than the baseline at 1.02M steps and a much larger spread between seeds. For H=30 all three seeds are below all three baseline seeds, which is the strongest result three seeds per group can give, and a two-sided rank test on it still has p = 0.10. For H=5 two of three seeds are below the baseline range. What the runs do show is that the default H=15 gave the most consistent result across seeds.
 
+## Other settings on cartpole-swingup
+
+Each changes one setting of the baseline. Evaluation as above.
+
+| Run | Training seed | 0.32M steps | 0.62M steps | 1.02M steps |
+|---|---|---|---|---|
+| Actor initial standard deviation 5 | 0 | 220.0 ± 24.1 | 424.3 ± 92.2 | 434.0 ± 44.7 |
+| Actor initial standard deviation 5 | 1 | 408.4 ± 4.8 | 591.9 ± 13.2 | 680.2 ± 109.8 |
+| Actor initial standard deviation 5 | 2 | 452.2 ± 17.6 | 522.0 ± 21.8 | 867.1 ± 2.8 |
+| Three seeds (mean ± sample standard deviation) | | 360.2 ± 123.4 | 512.7 ± 84.2 | 660.4 ± 217.2 |
+| Baseline, three seeds | | 456.0 ± 77.3 | 762.4 ± 81.1 | 863.5 ± 8.1 |
+
+![Learning curves for the other settings](figures/learning_curves_settings.png)
+
+Actor initial standard deviation 5 (`initstd5`): the reference implementation starts the actor with an action standard deviation of 5, ours with about 1 (see "Known differences from the reference implementation"). These runs set ours to 5 and change nothing else.
+
+- The result is worse and far less consistent than our default: one seed reaches the baseline level (867.1), the other two end at 434.0 and 680.2. All three baseline seeds end between 854.3 and 869.5.
+- At 0.62M steps all three seeds are below every baseline seed (424.3 – 591.9 against 670.2 – 822.7).
+- For seeds 0 and 1 the evaluation without exploration noise scores lower than the noisy training episodes at the end of training (434.0 against a mean of 584 over training episodes 901–1000 for seed 0, 680.2 against 725 for seed 1), and their ten evaluation episodes vary widely. For seed 2 and for every baseline run the evaluation scores higher than training.
+- So this difference from the reference does not explain why our baseline matches the reference scores, and adopting the reference value alone makes our implementation worse. The value interacts with other parts of the actor or of the training schedule that differ between the two implementations; we have not identified which.
+- The setting is passed to the training script as an environment variable and is not written to `run_config.json`, so the `run_config.json` files of these runs are identical to the baseline's.
+
 ## Results on walker-walk
 
 A second task, run with the baseline settings unchanged (H=15, exploration noise 0.3, same network sizes and learning rates). Evaluation as above.
@@ -127,13 +149,13 @@ Found by reading the training script against `danijar/dreamer@56d4d44`:
 | Data before agent training | 20 random episodes, then 6,744 world-model-only updates | 5,000 random steps, then 100 updates |
 | Evaluation during training | one episode every 5 training episodes | separate evaluation episodes at a fixed step interval |
 
-The actor initialisation is tested directly by the `initstd5` runs listed below.
+The actor initialisation is tested directly by the `initstd5` runs (see "Other settings on cartpole-swingup").
 
 ## Files
 
 - `summary.csv`: one row per run and evaluation stage.
 - `summary_by_seed.csv`: mean and spread across training seeds for each experiment and stage.
-- `figures/learning_curves.png`, `figures/learning_curves_walker.png`: training and evaluation return against environment steps, one figure per task.
+- `figures/learning_curves.png` (imagination horizons), `figures/learning_curves_settings.png` (other changed settings), `figures/learning_curves_walker.png` (walker-walk): training and evaluation return against environment steps.
 - `prediction/open_loop_summary.csv`: open-loop prediction errors with standard errors at steps 1, 5, 15, 30 and 45; `prediction/open_loop_curves.json` has every step. Produced by `scripts/open_loop_prediction.py`.
 - `runs/<run>/`:
   - `run_config.json`: every setting of the run.
@@ -153,4 +175,3 @@ Submitted on 2026-11-29 and not finished when this record was last updated (2026
 |---|---|---|
 | `noise06` | 0, 1, 2 | exploration noise 0.6 |
 | `aug` | 0, 1, 2 | random-shift augmentation of training batches |
-| `initstd5` | 0, 1, 2 | actor initial standard deviation 5, as in the reference |
