@@ -60,6 +60,9 @@ Each changes one setting of the baseline. Evaluation as above.
 | Actor initial standard deviation 5 | 1 | 408.4 ± 4.8 | 591.9 ± 13.2 | 680.2 ± 109.8 |
 | Actor initial standard deviation 5 | 2 | 452.2 ± 17.6 | 522.0 ± 21.8 | 867.1 ± 2.8 |
 | Three seeds (mean ± sample standard deviation) | | 360.2 ± 123.4 | 512.7 ± 84.2 | 660.4 ± 217.2 |
+| Exploration noise 0.6 | 1 | 327.3 ± 26.0 | 611.4 ± 74.0 | 753.7 ± 1.6 |
+| Exploration noise 0.6 | 2 | 345.0 ± 32.9 | 645.1 ± 142.7 | 636.9 ± 104.9 |
+| Random-shift augmentation | 1 | 502.9 ± 6.7 | 549.9 ± 64.8 | 629.5 ± 209.9 |
 | Baseline, three seeds | | 456.0 ± 77.3 | 762.4 ± 81.1 | 863.5 ± 8.1 |
 
 ![Learning curves for the other settings](figures/learning_curves_settings.png)
@@ -71,6 +74,17 @@ Actor initial standard deviation 5 (`initstd5`): the reference implementation st
 - For seeds 0 and 1 the evaluation without exploration noise scores lower than the noisy training episodes at the end of training (434.0 against a mean of 584 over training episodes 901–1000 for seed 0, 680.2 against 725 for seed 1), and their ten evaluation episodes vary widely. For seed 2 and for every baseline run the evaluation scores higher than training.
 - So this difference from the reference does not explain why our baseline matches the reference scores, and adopting the reference value alone makes our implementation worse. The value interacts with other parts of the actor or of the training schedule that differ between the two implementations; we have not identified which.
 - The setting is passed to the training script as an environment variable and is not written to `run_config.json`, so the `run_config.json` files of these runs are identical to the baseline's.
+
+Exploration noise 0.6 (`noise06`): the standard deviation of the Gaussian noise added to actions while collecting data is 0.6 instead of 0.3. Two of three seeds have finished.
+
+- Both finished seeds end below every baseline seed (753.7 and 636.9 against 854.3 – 869.5), and both are behind the baseline mean at 0.32M and 0.62M steps.
+- Seed 1 ends with a consistent policy (ten evaluation episodes between 751 and 756) at a lower level than the baseline. Seed 2 does not improve between 0.62M and 1.02M steps and its evaluation episodes range from 426 to 709.
+- The noisy training episodes at the end of training average 659 (seed 1) and 654 (seed 2) over episodes 901–1000, against 779 – 789 for the baseline.
+
+Random-shift augmentation (`aug`): the image batches used for training are shifted by a random number of pixels. One of three seeds has finished.
+
+- Seed 1 ends at 629.5 ± 209.9. The ten evaluation episodes at 1.02M steps fall into two groups, five between 413 and 442 and five between 811 and 847, so the policy succeeds from some starting states and not from others. Its training episodes 901–1000 average 756.
+- One seed does not support a conclusion about this setting.
 
 ## Results on walker-walk
 
@@ -169,9 +183,9 @@ Checkpoints, replay episodes and job logs are kept on the cluster (or, for the A
 
 ## Runs not finished yet
 
-Submitted on 2026-11-29 and not finished when this record was last updated (2026-12-02). All are running or queued:
+Not finished when this record was last updated (2026-12-02). All three are running on AWS:
 
 | Experiment | Training seeds | Change from the baseline |
 |---|---|---|
-| `noise06` | 0, 1, 2 | exploration noise 0.6 |
-| `aug` | 0, 1, 2 | random-shift augmentation of training batches |
+| `noise06` | 0 | exploration noise 0.6 |
+| `aug` | 0, 2 | random-shift augmentation of training batches |
