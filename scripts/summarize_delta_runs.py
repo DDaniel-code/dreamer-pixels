@@ -3,6 +3,7 @@
 Reads the per-run logs under results/delta_1m/runs/<run>/ and writes
   results/delta_1m/summary.csv            one row per run and evaluation stage
   results/delta_1m/summary_by_seed.csv    mean and spread across training seeds
+  results/delta_1m/startup.csv            cartpole-swingup: first episode at which learning is visible
   results/delta_1m/figures/learning_curves.png            cartpole-swingup, imagination horizons
   results/delta_1m/figures/learning_curves_settings.png   cartpole-swingup, other changed settings
   results/delta_1m/figures/learning_curves_walker.png     walker-walk runs
@@ -36,6 +37,7 @@ STYLE = {
 # Mean over the five seeds at 1,005,000 environment steps in scores/dreamer.json of danijar/dreamer.
 REFERENCE_1M = {"cartpole-swingup": 855.3, "walker-walk": 955.6}
 SMOOTH = 20  # training-return moving average, in episodes
+STARTUP_WINDOW, STARTUP_RETURN = 10, 100.0  # learning is visible once this many episodes average above this
 
 
 def split_name(run):
@@ -73,6 +75,21 @@ def write_tables(root, runs):
             spread = f"{statistics.stdev(means):.1f}" if len(means) > 1 else ""
             writer.writerow([experiment, steps, len(means), f"{statistics.mean(means):.1f}", spread,
                              f"{min(means):.1f}", f"{max(means):.1f}"])
+
+
+def write_startup(root, runs):
+    """First training episode from which STARTUP_WINDOW episodes average above STARTUP_RETURN (cartpole-swingup)."""
+    with (root / "startup.csv").open("w", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["run", "experiment", "train_seed", "first_episode", "mean_return_first_5_episodes"])
+        for run, data in runs.items():
+            experiment, seed = split_name(run)
+            if experiment == "walker":
+                continue
+            returns = [float(row["return"]) for row in data["rows"] if row["kind"] == "train"]
+            first = next((i + 1 for i in range(len(returns) - STARTUP_WINDOW + 1)
+                          if statistics.mean(returns[i:i + STARTUP_WINDOW]) > STARTUP_RETURN), "")
+            writer.writerow([run, experiment, seed, first, f"{statistics.mean(returns[:5]):.1f}"])
 
 
 def plot_curves(root, runs, task, filename, experiments):
@@ -121,6 +138,7 @@ def main():
     args = parser.parse_args()
     runs = load_runs(args.root)
     write_tables(args.root, runs)
+    write_startup(args.root, runs)
     plot_curves(args.root, runs, "cartpole-swingup", "learning_curves.png", ("base", "h5", "h30"))
     plot_curves(args.root, runs, "cartpole-swingup", "learning_curves_settings.png",
                 ("base", "initstd5", "noise06", "aug"))

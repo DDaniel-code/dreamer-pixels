@@ -1,7 +1,7 @@
 # Delta runs: Dreamer V1 to 1M environment steps
 
 Dreamer V1 trained from pixels on DeepMind Control `cartpole-swingup` (and, as a second task, `walker-walk`) for 1,000 agent episodes (1,022,040 environment steps) on NCSA Delta A40 GPUs, 2026-11-29 and 2026-11-30.
-H=30 seeds 1 and 2, H=5 seed 2 and walker-walk seed 2, exploration-noise seed 0 and augmentation seed 0 ran on AWS A10G GPUs on 2026-12-01 and 2026-12-02 with the same script, settings and package versions (see Setup).
+H=30 seeds 1 and 2, H=5 seed 2 and walker-walk seed 2, exploration-noise seed 0 and augmentation seeds 0 and 2 ran on AWS A10G GPUs on 2026-12-01 and 2026-12-02 with the same script, settings and package versions (see Setup).
 How the runs were launched is described in [`cluster/delta`](../../cluster/delta).
 
 ## Results on cartpole-swingup
@@ -66,6 +66,8 @@ Each changes one setting of the baseline. Evaluation as above.
 | Three seeds (mean ± sample standard deviation) | | 415.7 ± 138.0 | 684.2 ± 98.3 | 752.2 ± 114.5 |
 | Random-shift augmentation | 0 | 145.2 ± 12.2 | 408.5 ± 23.6 | 863.8 ± 1.9 |
 | Random-shift augmentation | 1 | 502.9 ± 6.7 | 549.9 ± 64.8 | 629.5 ± 209.9 |
+| Random-shift augmentation | 2 | 75.2 ± 0.8 | 75.2 ± 0.8 | 75.2 ± 0.8 |
+| Three seeds (mean ± sample standard deviation) | | 241.1 ± 229.4 | 344.5 ± 243.7 | 522.8 ± 405.0 |
 | Baseline, three seeds | | 456.0 ± 77.3 | 762.4 ± 81.1 | 863.5 ± 8.1 |
 
 ![Learning curves for the other settings](figures/learning_curves_settings.png)
@@ -84,11 +86,43 @@ Exploration noise 0.6 (`noise06`): the standard deviation of the Gaussian noise 
 - Seed 1 ends with a consistent policy (ten evaluation episodes between 751 and 756) at a lower level than the baseline. Seed 2 does not improve between 0.62M and 1.02M steps and its evaluation episodes range from 426 to 709.
 - The noisy training episodes at the end of training average 730 (seed 0), 659 (seed 1) and 654 (seed 2) over episodes 901–1000, against 779 – 789 for the baseline. Lower training returns are expected with more noise; the evaluation scores above are without noise.
 
-Random-shift augmentation (`aug`): the image batches used for training are shifted by a random number of pixels. Two of three seeds have finished.
+Random-shift augmentation (`aug`): the image batches used for training are shifted by a random number of pixels.
 
 - Seed 1 ends at 629.5 ± 209.9. The ten evaluation episodes at 1.02M steps fall into two groups, five between 413 and 442 and five between 811 and 847, so the policy succeeds from some starting states and not from others. Its training episodes 901–1000 average 756.
 - Seed 0 learns slowly (145.2 at 0.32M steps and 408.5 at 0.62M, below every baseline seed at both points) and then reaches the baseline level (863.8 ± 1.9). Its training episodes 901–1000 average 541, far below its evaluation score.
-- The two finished seeds end at 863.8 and 629.5. The third is needed before comparing this setting with the baseline.
+- Seed 2 never learns: the evaluation is 75.2 ± 0.8 at all three points with episode returns that agree to within 0.001, and the training return stays at 73 for all 1,000 episodes. Its world model trains (image loss falls from 24.8 to 1.7 during pretraining, as for the other two seeds), and its imagined return falls from 16 to 9 over the first 500 episodes while it rises in the runs that learn. See "When learning starts on cartpole-swingup".
+- The three seeds end at 863.8, 629.5 and 75.2. With one run that never starts, the mean (522.8 ± 405.0) says little; what the three runs show is that this setting did not make training more reliable.
+
+## When learning starts on cartpole-swingup
+
+Before the agent improves, its training return sits on a plateau, at about 73 with the default exploration noise in the runs that do not improve from the first episodes (a uniform-random policy scores 59.5). The table gives the first training episode from which ten consecutive episodes average above 100 (`startup.csv`), sorted by that episode.
+
+| Run | GPU | Learning visible from episode | 0.32M steps | 1.02M steps |
+|---|---|---|---|---|
+| Baseline, seed 0 | A40 | 1 | 403.2 | 869.5 |
+| Actor initial standard deviation 5, seed 2 | A40 | 2 | 452.2 | 867.1 |
+| Exploration noise 0.6, seed 0 | A10G | 4 | 574.7 | 865.9 |
+| Baseline, seed 2 | A40 | 7 | 544.7 | 866.8 |
+| Actor initial standard deviation 5, seed 1 | A40 | 7 | 408.4 | 680.2 |
+| H=5, seed 0 | A40 | 10 | 465.5 | 865.3 |
+| H=5, seed 1 | A40 | 10 | 461.8 | 818.6 |
+| H=30, seed 0 | A40 | 18 | 423.1 | 794.5 |
+| Actor initial standard deviation 5, seed 0 | A40 | 21 | 220.0 | 434.0 |
+| H=30, seed 1 | A10G | 29 | 391.6 | 784.5 |
+| Augmentation, seed 1 | A40 | 36 | 502.9 | 629.5 |
+| Baseline, seed 1 | A40 | 39 | 420.2 | 854.3 |
+| Augmentation, seed 0 | A10G | 49 | 145.2 | 863.8 |
+| H=5, seed 2 | A10G | 53 | 205.2 | 786.3 |
+| Exploration noise 0.6, seed 1 | A40 | 69 | 327.3 | 753.7 |
+| Exploration noise 0.6, seed 2 | A40 | 104 | 345.0 | 636.9 |
+| H=30, seed 2 | A10G | 297 | 75.2 | 557.3 |
+| Augmentation, seed 2 | A10G | never | 75.2 | 75.2 |
+
+- The length of the plateau varies from 1 to 297 episodes, and one run never leaves it. The two runs that were still on the plateau at 0.32M steps (H=30 seed 2 and augmentation seed 2) score the same there, 75.2 ± 0.8, with ten episode returns that agree to within 0.001, which is what a policy that ignores the image and repeats one action would give.
+- A long plateau lowers the early scores but does not by itself decide the final one: augmentation seed 0 and H=5 seed 2 start around episode 50 and end at 863.8 and 786.3, while actor-standard-deviation seed 0 starts at episode 21 and ends at 434.0.
+- The reference scores show the same kind of late start at the default settings (two of five seeds at 98.8 and 185.2 at 0.305M steps).
+- The two longest plateaus are both on the AWS A10G runs with training seed 2. All four A10G runs with seed 2 (H=5, H=30, augmentation, walker-walk) are behind both other seeds of the same setting at 0.32M steps. Of the three A40 runs with seed 2, two are ahead of both other seeds at that point (baseline, actor standard deviation) and one is between them (exploration noise 0.6). Every A10G run with seed 2 also changes a setting or the task, so these runs cannot separate the effect of the GPU from the effect of the setting. A control run with the baseline settings and seed 2 on an A10G is in progress.
+- We have not inspected the actions of the stuck runs, so "repeats one action" is an inference from the returns, not an observation.
 
 ## Results on walker-walk
 
@@ -154,7 +188,7 @@ Per model, open loop only:
 - Model and optimisation: RSSM with 200 deterministic and 30 stochastic units, batch 50 × 50, world-model learning rate 6e-4, actor and value learning rate 8e-5, free nats 3, discount 0.99, λ 0.95, 100 updates per collected episode, exploration noise 0.3. The full settings of each run are in its `run_config.json`.
 - Environment steps include the 20 initial random episodes (20,040 steps).
 - Software: Python 3.11, torch 2.8.0+cu128, dm_control 1.0.52, mujoco 4.0.1.
-- Hardware: NVIDIA A40 on Delta for all runs except `delta_h30_s1`, `delta_h30_s2`, `delta_h5_s2`, `delta_walker_s2`, `delta_noise06_s0` and `delta_aug_s0`, which ran on AWS `g5.xlarge` instances (NVIDIA A10G, Python 3.11.0rc1, same torch, dm_control and mujoco versions, same three training stages). The training script file was byte-identical. Results on different GPUs are not bit-for-bit comparable; the difference is treated as part of the seed-to-seed variation.
+- Hardware: NVIDIA A40 on Delta for all runs except `delta_h30_s1`, `delta_h30_s2`, `delta_h5_s2`, `delta_walker_s2`, `delta_noise06_s0`, `delta_aug_s0` and `delta_aug_s2`, which ran on AWS `g5.xlarge` instances (NVIDIA A10G, Python 3.11.0rc1, same torch, dm_control and mujoco versions, same three training stages). The training script file was byte-identical. Results on different GPUs are not bit-for-bit comparable; the difference is treated as part of the seed-to-seed variation.
 - Every run is trained as three separate processes (to 300, 600 and 1,000 agent episodes), each continuing from the saved checkpoint and replay episodes of the one before. For `delta_h30_s2` the third process ran on a second instance, started 70 minutes after the second process ended, from the same saved files.
 
 ## Known differences from the reference implementation
@@ -173,6 +207,7 @@ The actor initialisation is tested directly by the `initstd5` runs (see "Other s
 
 - `summary.csv`: one row per run and evaluation stage.
 - `summary_by_seed.csv`: mean and spread across training seeds for each experiment and stage.
+- `startup.csv`: for each cartpole-swingup run, the first training episode from which ten episodes average above 100.
 - `figures/learning_curves.png` (imagination horizons), `figures/learning_curves_settings.png` (other changed settings), `figures/learning_curves_walker.png` (walker-walk): training and evaluation return against environment steps.
 - `prediction/open_loop_summary.csv`: open-loop prediction errors with standard errors at steps 1, 5, 15, 30 and 45; `prediction/open_loop_curves.json` has every step. Produced by `scripts/open_loop_prediction.py`.
 - `runs/<run>/`:
@@ -187,8 +222,4 @@ Checkpoints, replay episodes and job logs are kept on the cluster (or, for the A
 
 ## Runs not finished yet
 
-Not finished when this record was last updated (2026-12-02). It is running on AWS:
-
-| Experiment | Training seeds | Change from the baseline |
-|---|---|---|
-| `aug` | 2 | random-shift augmentation of training batches |
+A control run with the baseline settings and training seed 2 on an AWS A10G GPU was started on 2026-12-02 (see "When learning starts on cartpole-swingup"). All other runs are finished.
