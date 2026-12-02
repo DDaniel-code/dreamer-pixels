@@ -13,7 +13,7 @@ Reproduction of Dreamer V1 (Hafner et al., 2019) from pixel observations on the 
 | Midterm | `juliusfrost/dreamer-pytorch` | Kaggle, T4 | 1 | 0.10M | 181.7 ± 27.6 across evaluation episodes |
 
 The reference implementation's published scores for this task are 855.3 ± 11.8 over five seeds at 1.005M steps.
-On a second task, `walker-walk`, two training seeds reach 967.0 and 977.4 at 1.02M steps (reference: 955.6 ± 13.2).
+On a second task, `walker-walk`, three training seeds reach 967.9 ± 9.1 at 1.02M steps (reference: 955.6 ± 13.2).
 Full tables, learning curves, per-run logs and the list of runs still in progress are in [`results/delta_1m`](results/delta_1m/README.md).
 
 ## Repository layout

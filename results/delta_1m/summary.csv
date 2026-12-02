@@ -32,3 +32,6 @@ delta_walker_s0,walker,0,1000,1022040,967.0,17.4
 delta_walker_s1,walker,1,300,320640,929.1,49.1
 delta_walker_s1,walker,1,600,621240,966.9,14.1
 delta_walker_s1,walker,1,1000,1022040,977.4,8.8
+delta_walker_s2,walker,2,300,320640,696.0,69.4
+delta_walker_s2,walker,2,600,621240,971.3,16.1
+delta_walker_s2,walker,2,1000,1022040,959.2,24.9

@@ -1,7 +1,7 @@
 # Delta runs: Dreamer V1 to 1M environment steps
 
 Dreamer V1 trained from pixels on DeepMind Control `cartpole-swingup` (and, as a second task, `walker-walk`) for 1,000 agent episodes (1,022,040 environment steps) on NCSA Delta A40 GPUs, 2026-11-29 and 2026-11-30.
-H=30 seeds 1 and 2 and H=5 seed 2 ran on AWS A10G GPUs on 2026-12-01 with the same script, settings and package versions (see Setup).
+H=30 seeds 1 and 2, H=5 seed 2 and walker-walk seed 2 ran on AWS A10G GPUs on 2026-12-01 and 2026-12-02 with the same script, settings and package versions (see Setup).
 How the runs were launched is described in [`cluster/delta`](../../cluster/delta).
 
 ## Results on cartpole-swingup
@@ -58,16 +58,17 @@ A second task, run with the baseline settings unchanged (H=15, exploration noise
 |---|---|---|---|---|
 | walker-walk | 0 | 889.4 ± 60.2 | 932.1 ± 34.7 | 967.0 ± 17.4 |
 | walker-walk | 1 | 929.1 ± 49.1 | 966.9 ± 14.1 | 977.4 ± 8.8 |
-| Mean of the two seeds | | 909.2 | 949.5 | 972.2 |
+| walker-walk | 2 | 696.0 ± 69.4 | 971.3 ± 16.1 | 959.2 ± 24.9 |
+| Three seeds (mean ± sample standard deviation) | | 838.1 ± 124.7 | 956.8 ± 21.5 | 967.9 ± 9.1 |
 | Reference scores, five seeds | | 722.8 ± 93.5 (0.305M) | 925.0 ± 22.3 (0.605M) | 955.6 ± 13.2 (1.005M) |
 
-A uniform-random policy scores 43.3 on this task (five episodes). The reference range at 1.005M steps is 940.5 – 971.0.
+A uniform-random policy scores 43.3 on this task (five episodes). The reference range is 621.5 – 823.2 at 0.305M steps and 940.5 – 971.0 at 1.005M steps.
 
 ![Learning curves on walker-walk](figures/learning_curves_walker.png)
 
-- Both seeds reach the reference level at 1M steps: seed 0 is inside the reference range and seed 1 is 6 points above its top.
-- Early in training both seeds are ahead of every reference seed (889.4 and 929.1 at 0.32M steps against a reference maximum of 823.2 at 0.305M). We have not tested why. The world-model pretraining before agent training (see "Known differences from the reference implementation") is one candidate.
-- Two seeds only; a third is queued.
+- All three seeds reach the reference level at 1M steps: 967.9 ± 9.1 over three seeds against 955.6 ± 13.2 over five. Seeds 0 and 2 are inside the reference range and seed 1 is 6 points above its top.
+- Early in training seeds 0 and 1 are ahead of every reference seed (889.4 and 929.1 at 0.32M steps against a reference maximum of 823.2 at 0.305M); seed 2 (696.0) is inside the reference range. With three seeds this does not show that our implementation learns this task faster than the reference.
+- Seed 2 ran on an AWS A10G GPU, seeds 0 and 1 on Delta A40 GPUs.
 
 ## Open-loop prediction
 
@@ -113,7 +114,7 @@ Per model, open loop only:
 - Model and optimisation: RSSM with 200 deterministic and 30 stochastic units, batch 50 × 50, world-model learning rate 6e-4, actor and value learning rate 8e-5, free nats 3, discount 0.99, λ 0.95, 100 updates per collected episode, exploration noise 0.3. The full settings of each run are in its `run_config.json`.
 - Environment steps include the 20 initial random episodes (20,040 steps).
 - Software: Python 3.11, torch 2.8.0+cu128, dm_control 1.0.52, mujoco 4.0.1.
-- Hardware: NVIDIA A40 on Delta for all runs except `delta_h30_s1`, `delta_h30_s2` and `delta_h5_s2`, which ran on AWS `g5.xlarge` instances (NVIDIA A10G, Python 3.11.0rc1, same torch, dm_control and mujoco versions, same three training stages). The training script file was byte-identical. Results on different GPUs are not bit-for-bit comparable; the difference is treated as part of the seed-to-seed variation.
+- Hardware: NVIDIA A40 on Delta for all runs except `delta_h30_s1`, `delta_h30_s2`, `delta_h5_s2` and `delta_walker_s2`, which ran on AWS `g5.xlarge` instances (NVIDIA A10G, Python 3.11.0rc1, same torch, dm_control and mujoco versions, same three training stages). The training script file was byte-identical. Results on different GPUs are not bit-for-bit comparable; the difference is treated as part of the seed-to-seed variation.
 - Every run is trained as three separate processes (to 300, 600 and 1,000 agent episodes), each continuing from the saved checkpoint and replay episodes of the one before. For `delta_h30_s2` the third process ran on a second instance, started 70 minutes after the second process ended, from the same saved files.
 
 ## Known differences from the reference implementation
@@ -146,11 +147,10 @@ Checkpoints, replay episodes and job logs are kept on the cluster (or, for the A
 
 ## Runs not finished yet
 
-Submitted on 2026-11-29 and not finished when this record was last updated (2026-12-01). All are waiting in the Slurm queue:
+Submitted on 2026-11-29 and not finished when this record was last updated (2026-12-02). All are running or queued:
 
 | Experiment | Training seeds | Change from the baseline |
 |---|---|---|
 | `noise06` | 0, 1, 2 | exploration noise 0.6 |
 | `aug` | 0, 1, 2 | random-shift augmentation of training batches |
 | `initstd5` | 0, 1, 2 | actor initial standard deviation 5, as in the reference |
-| `walker` | 2 | task `walker-walk` |
