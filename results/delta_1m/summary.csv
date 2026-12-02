@@ -26,3 +26,9 @@ delta_h5_s1,h5,1,1000,1022040,818.6,2.4
 delta_h5_s2,h5,2,300,320640,205.2,32.0
 delta_h5_s2,h5,2,600,621240,466.2,19.2
 delta_h5_s2,h5,2,1000,1022040,786.3,1.9
+delta_walker_s0,walker,0,300,320640,889.4,60.2
+delta_walker_s0,walker,0,600,621240,932.1,34.7
+delta_walker_s0,walker,0,1000,1022040,967.0,17.4
+delta_walker_s1,walker,1,300,320640,929.1,49.1
+delta_walker_s1,walker,1,600,621240,966.9,14.1
+delta_walker_s1,walker,1,1000,1022040,977.4,8.8

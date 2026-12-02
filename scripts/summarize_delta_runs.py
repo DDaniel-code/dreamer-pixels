@@ -3,7 +3,8 @@
 Reads the per-run logs under results/delta_1m/runs/<run>/ and writes
   results/delta_1m/summary.csv            one row per run and evaluation stage
   results/delta_1m/summary_by_seed.csv    mean and spread across training seeds
-  results/delta_1m/figures/learning_curves.png
+  results/delta_1m/figures/learning_curves.png          cartpole-swingup runs
+  results/delta_1m/figures/learning_curves_walker.png   walker-walk runs
 
 Usage:
     python scripts/summarize_delta_runs.py [--root results/delta_1m]
@@ -31,7 +32,8 @@ STYLE = {
     "initstd5": ("#8c564b", "actor init std 5"),
     "walker": ("#17becf", "walker-walk"),
 }
-PAPER_CARTPOLE_1M = 800  # approximate value read from the paper's learning curve
+# Mean over the five seeds at 1,005,000 environment steps in scores/dreamer.json of danijar/dreamer.
+REFERENCE_1M = {"cartpole-swingup": 855.3, "walker-walk": 955.6}
 SMOOTH = 20  # training-return moving average, in episodes
 
 
@@ -72,12 +74,13 @@ def write_tables(root, runs):
                              f"{min(means):.1f}", f"{max(means):.1f}"])
 
 
-def plot_curves(root, runs):
+def plot_curves(root, runs, task, filename):
+    """One figure for the runs of one task; walker-walk runs are the experiment named "walker"."""
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.2))
     labelled = set()
     for run, data in runs.items():
         experiment, _ = split_name(run)
-        if experiment == "walker":  # different task, different return scale
+        if (experiment == "walker") != (task == "walker-walk"):
             continue
         colour, label = STYLE.get(experiment, ("gray", experiment))
         for ax, kind in zip(axes, ("train", "eval")):
@@ -89,21 +92,26 @@ def plot_curves(root, runs):
             ax.plot(xs / 1e6, ys, color=colour, lw=1.4, alpha=0.85,
                     label=None if (experiment, kind) in labelled else label)
             labelled.add((experiment, kind))
+    if not labelled:
+        plt.close(fig)
+        return
+    reference = REFERENCE_1M[task]
     axes[0].set_title(f"Training episodes, with exploration noise ({SMOOTH}-episode moving average)")
     axes[1].set_title("Single evaluation episode every 5 training episodes")
     for ax in axes:
-        ax.axhline(PAPER_CARTPOLE_1M, color="k", ls=":", lw=1)
-        ax.text(0.02, PAPER_CARTPOLE_1M + 10, "paper, about 800 at 1M steps", fontsize=8)
+        ax.axhline(reference, color="k", ls=":", lw=1,
+                   label=f"reference implementation at 1M steps ({reference:.0f})")
         ax.set_xlabel("environment steps (millions)")
         ax.set_ylabel("episode return")
         ax.set_ylim(0, 1000)
         ax.grid(alpha=0.3)
         ax.legend(loc="lower right")
-    fig.suptitle("Dreamer V1 on cartpole-swingup from pixels (NCSA Delta runs)")
+    fig.suptitle(f"Dreamer V1 on {task} from pixels")
     fig.tight_layout()
     out = root / "figures"
     out.mkdir(exist_ok=True)
-    fig.savefig(out / "learning_curves.png", dpi=140)
+    fig.savefig(out / filename, dpi=140)
+    plt.close(fig)
 
 
 def main():
@@ -112,7 +120,8 @@ def main():
     args = parser.parse_args()
     runs = load_runs(args.root)
     write_tables(args.root, runs)
-    plot_curves(args.root, runs)
+    plot_curves(args.root, runs, "cartpole-swingup", "learning_curves.png")
+    plot_curves(args.root, runs, "walker-walk", "learning_curves_walker.png")
     print(f"{len(runs)} runs summarised under {args.root}")
 
 
