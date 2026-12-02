@@ -1,7 +1,7 @@
 # Delta runs: Dreamer V1 to 1M environment steps
 
 Dreamer V1 trained from pixels on DeepMind Control `cartpole-swingup` (and, as a second task, `walker-walk`) for 1,000 agent episodes (1,022,040 environment steps) on NCSA Delta A40 GPUs, 2026-11-29 and 2026-11-30.
-H=30 seeds 1 and 2, H=5 seed 2 and walker-walk seed 2 ran on AWS A10G GPUs on 2026-12-01 and 2026-12-02 with the same script, settings and package versions (see Setup).
+H=30 seeds 1 and 2, H=5 seed 2 and walker-walk seed 2, exploration-noise seed 0 and augmentation seed 0 ran on AWS A10G GPUs on 2026-12-01 and 2026-12-02 with the same script, settings and package versions (see Setup).
 How the runs were launched is described in [`cluster/delta`](../../cluster/delta).
 
 ## Results on cartpole-swingup
@@ -60,8 +60,11 @@ Each changes one setting of the baseline. Evaluation as above.
 | Actor initial standard deviation 5 | 1 | 408.4 ± 4.8 | 591.9 ± 13.2 | 680.2 ± 109.8 |
 | Actor initial standard deviation 5 | 2 | 452.2 ± 17.6 | 522.0 ± 21.8 | 867.1 ± 2.8 |
 | Three seeds (mean ± sample standard deviation) | | 360.2 ± 123.4 | 512.7 ± 84.2 | 660.4 ± 217.2 |
+| Exploration noise 0.6 | 0 | 574.7 ± 3.9 | 796.0 ± 22.4 | 865.9 ± 8.9 |
 | Exploration noise 0.6 | 1 | 327.3 ± 26.0 | 611.4 ± 74.0 | 753.7 ± 1.6 |
 | Exploration noise 0.6 | 2 | 345.0 ± 32.9 | 645.1 ± 142.7 | 636.9 ± 104.9 |
+| Three seeds (mean ± sample standard deviation) | | 415.7 ± 138.0 | 684.2 ± 98.3 | 752.2 ± 114.5 |
+| Random-shift augmentation | 0 | 145.2 ± 12.2 | 408.5 ± 23.6 | 863.8 ± 1.9 |
 | Random-shift augmentation | 1 | 502.9 ± 6.7 | 549.9 ± 64.8 | 629.5 ± 209.9 |
 | Baseline, three seeds | | 456.0 ± 77.3 | 762.4 ± 81.1 | 863.5 ± 8.1 |
 
@@ -75,16 +78,17 @@ Actor initial standard deviation 5 (`initstd5`): the reference implementation st
 - So this difference from the reference does not explain why our baseline matches the reference scores, and adopting the reference value alone makes our implementation worse. The value interacts with other parts of the actor or of the training schedule that differ between the two implementations; we have not identified which.
 - The setting is passed to the training script as an environment variable and is not written to `run_config.json`, so the `run_config.json` files of these runs are identical to the baseline's.
 
-Exploration noise 0.6 (`noise06`): the standard deviation of the Gaussian noise added to actions while collecting data is 0.6 instead of 0.3. Two of three seeds have finished.
+Exploration noise 0.6 (`noise06`): the standard deviation of the Gaussian noise added to actions while collecting data is 0.6 instead of 0.3.
 
-- Both finished seeds end below every baseline seed (753.7 and 636.9 against 854.3 – 869.5), and both are behind the baseline mean at 0.32M and 0.62M steps.
+- One seed reaches the baseline level (865.9) and is ahead of the baseline mean at all three points. The other two end below every baseline seed (753.7 and 636.9 against 854.3 – 869.5) and are behind the baseline mean at 0.32M and 0.62M steps. Over three seeds the result is 752.2 ± 114.5 against 863.5 ± 8.1: lower on average and far less consistent, as with the other changed settings.
 - Seed 1 ends with a consistent policy (ten evaluation episodes between 751 and 756) at a lower level than the baseline. Seed 2 does not improve between 0.62M and 1.02M steps and its evaluation episodes range from 426 to 709.
-- The noisy training episodes at the end of training average 659 (seed 1) and 654 (seed 2) over episodes 901–1000, against 779 – 789 for the baseline.
+- The noisy training episodes at the end of training average 730 (seed 0), 659 (seed 1) and 654 (seed 2) over episodes 901–1000, against 779 – 789 for the baseline. Lower training returns are expected with more noise; the evaluation scores above are without noise.
 
-Random-shift augmentation (`aug`): the image batches used for training are shifted by a random number of pixels. One of three seeds has finished.
+Random-shift augmentation (`aug`): the image batches used for training are shifted by a random number of pixels. Two of three seeds have finished.
 
 - Seed 1 ends at 629.5 ± 209.9. The ten evaluation episodes at 1.02M steps fall into two groups, five between 413 and 442 and five between 811 and 847, so the policy succeeds from some starting states and not from others. Its training episodes 901–1000 average 756.
-- One seed does not support a conclusion about this setting.
+- Seed 0 learns slowly (145.2 at 0.32M steps and 408.5 at 0.62M, below every baseline seed at both points) and then reaches the baseline level (863.8 ± 1.9). Its training episodes 901–1000 average 541, far below its evaluation score.
+- The two finished seeds end at 863.8 and 629.5. The third is needed before comparing this setting with the baseline.
 
 ## Results on walker-walk
 
@@ -150,7 +154,7 @@ Per model, open loop only:
 - Model and optimisation: RSSM with 200 deterministic and 30 stochastic units, batch 50 × 50, world-model learning rate 6e-4, actor and value learning rate 8e-5, free nats 3, discount 0.99, λ 0.95, 100 updates per collected episode, exploration noise 0.3. The full settings of each run are in its `run_config.json`.
 - Environment steps include the 20 initial random episodes (20,040 steps).
 - Software: Python 3.11, torch 2.8.0+cu128, dm_control 1.0.52, mujoco 4.0.1.
-- Hardware: NVIDIA A40 on Delta for all runs except `delta_h30_s1`, `delta_h30_s2`, `delta_h5_s2` and `delta_walker_s2`, which ran on AWS `g5.xlarge` instances (NVIDIA A10G, Python 3.11.0rc1, same torch, dm_control and mujoco versions, same three training stages). The training script file was byte-identical. Results on different GPUs are not bit-for-bit comparable; the difference is treated as part of the seed-to-seed variation.
+- Hardware: NVIDIA A40 on Delta for all runs except `delta_h30_s1`, `delta_h30_s2`, `delta_h5_s2`, `delta_walker_s2`, `delta_noise06_s0` and `delta_aug_s0`, which ran on AWS `g5.xlarge` instances (NVIDIA A10G, Python 3.11.0rc1, same torch, dm_control and mujoco versions, same three training stages). The training script file was byte-identical. Results on different GPUs are not bit-for-bit comparable; the difference is treated as part of the seed-to-seed variation.
 - Every run is trained as three separate processes (to 300, 600 and 1,000 agent episodes), each continuing from the saved checkpoint and replay episodes of the one before. For `delta_h30_s2` the third process ran on a second instance, started 70 minutes after the second process ended, from the same saved files.
 
 ## Known differences from the reference implementation
@@ -183,9 +187,8 @@ Checkpoints, replay episodes and job logs are kept on the cluster (or, for the A
 
 ## Runs not finished yet
 
-Not finished when this record was last updated (2026-12-02). All three are running on AWS:
+Not finished when this record was last updated (2026-12-02). It is running on AWS:
 
 | Experiment | Training seeds | Change from the baseline |
 |---|---|---|
-| `noise06` | 0 | exploration noise 0.6 |
-| `aug` | 0, 2 | random-shift augmentation of training batches |
+| `aug` | 2 | random-shift augmentation of training batches |

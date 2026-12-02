@@ -1,4 +1,7 @@
 run,experiment,train_seed,agent_episodes,env_steps,eval_mean,eval_std
+delta_aug_s0,aug,0,300,320640,145.2,12.2
+delta_aug_s0,aug,0,600,621240,408.5,23.6
+delta_aug_s0,aug,0,1000,1022040,863.8,1.9
 delta_aug_s1,aug,1,300,320640,502.9,6.7
 delta_aug_s1,aug,1,600,621240,549.9,64.8
 delta_aug_s1,aug,1,1000,1022040,629.5,209.9
@@ -38,6 +41,9 @@ delta_initstd5_s1,initstd5,1,1000,1022040,680.2,109.8
 delta_initstd5_s2,initstd5,2,300,320640,452.2,17.6
 delta_initstd5_s2,initstd5,2,600,621240,522.0,21.8
 delta_initstd5_s2,initstd5,2,1000,1022040,867.1,2.8
+delta_noise06_s0,noise06,0,300,320640,574.7,3.9
+delta_noise06_s0,noise06,0,600,621240,796.0,22.4
+delta_noise06_s0,noise06,0,1000,1022040,865.9,8.9
 delta_noise06_s1,noise06,1,300,320640,327.3,26.0
 delta_noise06_s1,noise06,1,600,621240,611.4,74.0
 delta_noise06_s1,noise06,1,1000,1022040,753.7,1.6
