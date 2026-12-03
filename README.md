@@ -14,13 +14,15 @@ Reproduction of Dreamer V1 (Hafner et al., 2019) from pixel observations on the 
 
 The reference implementation's published scores for this task are 855.3 ± 11.8 over five seeds at 1.005M steps.
 On a second task, `walker-walk`, three training seeds reach 967.9 ± 9.1 at 1.02M steps (reference: 955.6 ± 13.2).
-Full tables, learning curves, per-run logs and the list of runs still in progress are in [`results/delta_1m`](results/delta_1m/README.md).
+Full tables, learning curves and per-run logs are in [`results/delta_1m`](results/delta_1m/README.md).
+Some runs start late or never start. In those the policy outputs one end of the action range in every step; with random-shift augmentation 3 of 9 runs were still stuck there after 300 episodes, against 0 of 10 with the default settings ([`results/startup`](results/startup/README.md)).
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
 | `results/delta_1m/` | Final-phase runs on Delta: results tables, learning curves, per-run logs |
+| `results/startup/` | Follow-up on late starts: action statistics of stuck runs, 12 more runs to 300 episodes |
 | `cluster/delta/` | Slurm job script and instructions used for the Delta runs |
 | `results/seed0_300k/`, `results/seed2_100k/`, `results/teammate_seed1/` | Midterm-phase Kaggle evidence |
 | `notebooks/` | Kaggle notebooks of the midterm phase |
