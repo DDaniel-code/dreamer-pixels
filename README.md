@@ -16,6 +16,7 @@ The reference implementation's published scores for this task are 855.3 ± 11.8 
 On a second task, `walker-walk`, three training seeds reach 967.9 ± 9.1 at 1.02M steps (reference: 955.6 ± 13.2).
 Full tables, learning curves and per-run logs are in [`results/delta_1m`](results/delta_1m/README.md).
 Some runs start late or never start. In those the policy outputs one end of the action range in every step; with random-shift augmentation 3 of 9 runs were still stuck there after 300 episodes, against 0 of 10 with the default settings ([`results/startup`](results/startup/README.md)).
+In the saved checkpoints of the stuck runs the gradient that reaches the actor's parameters is five to six orders of magnitude smaller than in a learning run and below the optimizer's epsilon in every parameter, so the actor no longer moves, although the run's own world model predicts more reward for other actions ([`results/actor_gradient`](results/actor_gradient/README.md)).
 Without the value function, with the actor trained only on the predicted rewards of the imagined steps, the agent stalls at 170.6 ± 37.1 (horizon 5) and 296.6 ± 17.0 (horizon 15) at 0.62M steps, against 691.2 ± 195.5 and 762.4 ± 81.1 with it ([`results/no_value`](results/no_value/README.md)).
 
 ## Repository layout
@@ -24,6 +25,7 @@ Without the value function, with the actor trained only on the predicted rewards
 |---|---|
 | `results/delta_1m/` | Final-phase runs on Delta: results tables, learning curves, per-run logs |
 | `results/startup/` | Follow-up on late starts: action statistics of stuck runs, 12 more runs to 300 episodes |
+| `results/actor_gradient/` | Gradient of the actor's loss in saved checkpoints of stuck and learning runs |
 | `results/no_value/` | Actor trained without the value function: 6 runs to 600 episodes, horizons 5 and 15 |
 | `cluster/delta/` | Slurm job script and instructions used for the Delta runs |
 | `results/seed0_300k/`, `results/seed2_100k/`, `results/teammate_seed1/` | Midterm-phase Kaggle evidence |
@@ -113,6 +115,7 @@ This command has not yet been verified locally or on the cluster and should not 
 
 - [Delta 1M-step results](results/delta_1m/README.md)
 - [Why some runs start late](results/startup/README.md)
+- [What reaches the actor in a stuck run](results/actor_gradient/README.md)
 - [Training the actor without the value function](results/no_value/README.md)
 - [Running on NCSA Delta](cluster/delta/README.md)
 - [Reproduction protocol](docs/reproduction_protocol.md)

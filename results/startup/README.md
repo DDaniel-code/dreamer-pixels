@@ -10,7 +10,7 @@ In the 1M-step runs ([`../delta_1m`](../delta_1m/README.md)) the training return
 - A stuck run is a policy that outputs one end of the action range in every step. In the three stuck runs the action is at the bound in 50% of all steps (the other 50% are the exploration noise pointing inwards), in every one of the 300 to 1,000 agent episodes.
 - Almost every run starts this way: in 13 of the 15 runs we looked at, the first agent episode already has a mean action beyond ±0.8. Runs differ in whether and when they leave the bound.
 - With the default settings 0 of 10 runs were still stuck at 300 episodes. With augmentation 3 of 9 were. Fisher's exact test gives p = 0.09 for this difference (p = 0.23 for the twelve new runs alone), so it points to augmentation making the problem more likely but does not establish it.
-- We have not shown why a run stays at the bound. One explanation that fits the numbers is that the gradient through the tanh of the policy output is close to zero there; we did not measure it.
+- Why a run stays at the bound is measured in [`../actor_gradient`](../actor_gradient/README.md), from the saved checkpoints: the gradient that reaches the actor's parameters is five to six orders of magnitude smaller than in a learning run and below the optimizer's epsilon in every parameter.
 
 ## What a stuck run does
 
@@ -32,7 +32,7 @@ The first 20 episodes of every run use uniform-random actions; the agent acts fr
 - A constant output of -1 plus the exploration noise, clipped, has mean -0.880 and standard deviation 0.175, and is at -1 in half of the steps. The stuck runs match this (mean ±0.878, standard deviation 0.180, 49.8% to 49.9% at the bound). From the fraction at the bound, the policy's output is within about 0.002 of the bound on average.
 - The return on the plateau, 73, is what this constant action earns. In evaluation, without noise, the same runs score 74.8 (at +1) or 75.2 (at -1) with ten episode returns that agree to within 0.001. H=30 seed 2 in the 1M-step runs scored 75.2 at 0.32M steps with the same ten returns as augmentation seed 2, so it was at -1 at that point.
 - Both bounds occur: augmentation seeds 0, 6 and 7 are at +1, seed 2 at -1.
-- At an output within 0.002 of the bound the slope of tanh is below 0.5%, so the gradient that reaches the policy network through the action is small. This would explain why a run can stay there, but we did not record gradient norms, and it does not explain why most runs leave the bound within a few episodes.
+- At an output within 0.002 of the bound the slope of tanh is below 0.5%, so the gradient that reaches the policy network through the action is small. This would explain why a run can stay there, and the gradients measured afterwards from the saved checkpoints agree with it ([`../actor_gradient`](../actor_gradient/README.md)). It does not explain why most runs leave the bound within a few episodes.
 
 Action statistics of the first 20 agent episodes of all 15 runs with saved episodes are in `actions_first_episodes.csv`. In 13 of them the first agent episode has a mean action beyond ±0.8; the two exceptions are default seed 3 (+0.17) and augmentation seed 5 (+0.75).
 
