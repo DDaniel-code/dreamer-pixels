@@ -87,6 +87,6 @@ Mean predicted reward per imagined step over 15 steps from the same start states
 ## Files
 
 - `summary.csv`: one row per checkpoint with the quantities in the tables above.
-- `checkpoints/<run>_ep<episodes>.json`: everything the measurement records for one checkpoint.
+- `per_checkpoint/<run>_ep<episodes>.json`: everything the measurement records for one checkpoint.
 
 The per-checkpoint files are written by `scripts/actor_gradient_diagnosis.py`, which needs the training script, a checkpoint and the run's saved episodes; `scripts/run_gradient_diagnosis.sh` runs it for the eleven checkpoints. Checkpoints and episodes are not in this repository. `python scripts/actor_gradient_table.py` rebuilds `summary.csv` from the per-checkpoint files.

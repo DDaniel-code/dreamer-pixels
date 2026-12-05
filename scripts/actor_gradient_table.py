@@ -1,6 +1,6 @@
 """Collects the per-checkpoint files written by actor_gradient_diagnosis.py into one table.
 
-Reads results/actor_gradient/checkpoints/<run>_ep<E>.json and writes results/actor_gradient/summary.csv.
+Reads results/actor_gradient/per_checkpoint/<run>_ep<E>.json and writes results/actor_gradient/summary.csv.
 
 Usage:
     python scripts/actor_gradient_table.py
@@ -33,7 +33,7 @@ POLICIES = [("actor", "actor"), ("minus1", "constant_minus1"), ("zero", "constan
 def main():
     rows = []
     for run in RUNS:
-        for path in sorted(ROOT.glob(f"checkpoints/{run}_ep*.json"), key=lambda p: int(p.stem.rsplit("ep", 1)[1])):
+        for path in sorted(ROOT.glob(f"per_checkpoint/{run}_ep*.json"), key=lambda p: int(p.stem.rsplit("ep", 1)[1])):
             d = json.loads(path.read_text())
             row = {"run": run, "stuck": int(run in STUCK), "agent_episodes": d["agent_episodes"]}
             row.update({name: f"{d[key]:.4g}" for name, key in COLUMNS})
