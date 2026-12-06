@@ -12,6 +12,10 @@
 - A policy can be saturated in most states and still learn. Augmentation seed 0 at 300 episodes has an action beyond ±0.99 in 97% of states, but at different ends in different states (mean action -0.37), and its parameter gradient norm is 0.28. What the stuck runs have in common is that every state is at the same end.
 - This describes the state a stuck run is in. It does not show how a run gets there, and we have not yet tested whether a change to the optimizer or the actor frees a stuck run.
 
+![Gradient before and after the squashing, and per parameter](figures/actor_gradient.png)
+
+Left: the gradient of the actor's loss at the imagined action and at the actor's output, one line per checkpoint. Right: the median absolute gradient of an actor parameter. Open markers and dashed lines are checkpoints of stuck runs.
+
 ## The actor's output and the path of the gradient
 
 The actor network outputs a mean `m` and a standard deviation `σ` for each state, and the action is `a = tanh(5 · tanh(m / 5) + σ · noise)`. The gradient of the loss with respect to `m` is the gradient with respect to `a` times the slope `(1 − a²) · (1 − tanh²(m / 5))`. At `m = 16` the first factor is about 2·10⁻⁴ and the second about 7·10⁻³.
@@ -87,6 +91,7 @@ Mean predicted reward per imagined step over 15 steps from the same start states
 ## Files
 
 - `summary.csv`: one row per checkpoint with the quantities in the tables above.
+- `figures/actor_gradient.png`: the figure above.
 - `per_checkpoint/<run>_ep<episodes>.json`: everything the measurement records for one checkpoint.
 
-The per-checkpoint files are written by `scripts/actor_gradient_diagnosis.py`, which needs the training script, a checkpoint and the run's saved episodes; `scripts/run_gradient_diagnosis.sh` runs it for the eleven checkpoints. Checkpoints and episodes are not in this repository. `python scripts/actor_gradient_table.py` rebuilds `summary.csv` from the per-checkpoint files.
+The per-checkpoint files are written by `scripts/actor_gradient_diagnosis.py`, which needs the training script, a checkpoint and the run's saved episodes; `scripts/run_gradient_diagnosis.sh` runs it for the eleven checkpoints. Checkpoints and episodes are not in this repository. `python scripts/actor_gradient_table.py` rebuilds `summary.csv` and the figure from the per-checkpoint files.

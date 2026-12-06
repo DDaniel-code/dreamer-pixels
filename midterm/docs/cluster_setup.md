@@ -1,7 +1,7 @@
 # Cluster setup checklist
 
 > Update, 2026-11-29: the final-phase runs were carried out on NCSA Delta with Slurm. The job script and
-> instructions actually used are in [`cluster/delta`](../cluster/delta/README.md). The checklist below is the
+> instructions actually used are in [`cluster/delta`](../../cluster/delta/README.md). The checklist below is the
 > planning record written before cluster access and is kept for reference.
 
 This phase does not connect to the server or execute SSH, `sbatch`, or `srun`; it also does not assume Slurm exists.

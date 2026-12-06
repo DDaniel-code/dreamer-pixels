@@ -28,8 +28,8 @@ MUJOCO_LOG.TXT
 
 # LaTeX build intermediates; keep the editable source, bibliography, PDF,
 # and report figures under version control.
-output/pdf/*.aux
-output/pdf/*.bbl
-output/pdf/*.blg
-output/pdf/*.log
-output/pdf/*.out
+midterm/output/pdf/*.aux
+midterm/output/pdf/*.bbl
+midterm/output/pdf/*.blg
+midterm/output/pdf/*.log
+midterm/output/pdf/*.out

@@ -200,10 +200,11 @@ Found by reading the training script against `danijar/dreamer@56d4d44`:
 | Aspect | These runs | Reference |
 |---|---|---|
 | Actor initial action standard deviation | about 1 (`softplus(raw + 0.54)`) | 5 |
+| Adam epsilon of the actor and value optimizers | 10⁻⁴, the value PlaNet uses | TensorFlow default, 10⁻⁷ |
 | Data before agent training | 20 random episodes, then 6,744 world-model-only updates | 5,000 random steps, then 100 updates |
 | Evaluation during training | one episode every 5 training episodes | separate evaluation episodes at a fixed step interval |
 
-The actor initialisation is tested directly by the `initstd5` runs (see "Other settings on cartpole-swingup").
+The actor initialisation is tested directly by the `initstd5` runs (see "Other settings on cartpole-swingup"). The epsilon was found later, when measuring the gradients of stuck runs ([`../actor_gradient`](../actor_gradient/README.md)); its effect has not been tested.
 
 ## Files
 
