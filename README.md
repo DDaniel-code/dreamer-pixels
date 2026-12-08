@@ -19,13 +19,14 @@ Tables for every run, the walker-walk curves and a test of the world model's ope
 
 ## Experiments
 
-The experiments below are on `cartpole-swingup` unless a row says otherwise. The project has 61 training runs, and 12 more that resume a stuck run.
+The experiments below are on `cartpole-swingup` unless a row says otherwise. The project has 63 training runs, and 12 more that resume a stuck run.
 
 | Question | Finding | Details |
 |---|---|---|
 | Does the imagination horizon matter? | The default of 15 steps gives the highest and most consistent result: 863.5 ± 8.1, against 823.4 ± 39.7 with 5 steps and 712.1 ± 134.2 with 30. With three seeds per group the difference is not established. | [`results/delta_1m`](results/delta_1m/README.md) |
 | Do other settings help? | Exploration noise 0.6, random-shift image augmentation and the reference's initial action standard deviation of 5 all end lower on average and vary far more between seeds than the default. | [`results/delta_1m`](results/delta_1m/README.md#other-settings-on-cartpole-swingup) |
 | What does the value function contribute? | Without it the agent stalls at 296.6 ± 17.0 (horizon 15) and 170.6 ± 37.1 (horizon 5) at 0.62M steps, against 762.4 ± 81.1 and 691.2 ± 195.5 with it. Every run without it is below every run with it. On `walker-walk` it makes no visible difference at horizon 15: 911.9 ± 96.7 without it, 956.8 ± 21.5 with it. | [`results/no_value`](results/no_value/README.md) |
+| Does a short horizon work on `walker-walk`? | No. With 5 imagined steps the value estimate passes the largest possible return (200) within three episodes and grows to 1e10 and beyond; the agent scores 18 to 25, below a random policy (43), in all three runs (one here, two by a teammate). Without the value function the same horizon reaches 267.8 at 0.62M steps, so the failure comes from the value estimate. With 15 steps the task is solved (967.9 ± 9.1). | [`results/walker_h5`](results/walker_h5/README.md) |
 | Why do some runs start late or never? | A stuck run outputs one end of the action range in every step. Almost every run begins this way and most leave within a few episodes. With augmentation 4 of 18 runs were still stuck after 300 episodes, with the default settings 0 of 19 (p = 0.046 over all runs, p = 0.22 on the 30 runs made to test it). | [`results/startup`](results/startup/README.md) |
 | Why does a stuck run stay stuck? | The gradient that reaches the actor's parameters is five to six orders of magnitude smaller than in a learning run and below the optimizer's epsilon in every parameter, so the actor no longer moves, although the run's own world model predicts more reward for other actions. | [`results/actor_gradient`](results/actor_gradient/README.md) |
 | Can a stuck run be freed? | A penalty on the actor's output before the squashing frees all three stuck runs at once; they reach 368.9 ± 78.0 after 300 more episodes, against 160.8 ± 92.0 unchanged. Lowering the actor's Adam epsilon from 1e-4 to 1e-7 or 1e-8 makes the actor move but gives no clear gain (200.5 ± 70.4 and 191.9 ± 24.5). | [`results/fix_test`](results/fix_test/README.md) |
@@ -46,12 +47,17 @@ Stuck runs resumed with a change to the actor's training:
 
 ![Training return and the actor's output, episodes 300 to 600](results/fix_test/figures/fix_test_curves.png)
 
+Horizon 5 on `walker-walk`:
+
+![Imagined return and training return on walker-walk](results/walker_h5/figures/walker_h5_curves.png)
+
 ## Limits
 
 - Three training seeds per setting in the 1M-step runs. Differences between settings are reported with their spread and are mostly not statistically established.
 - The comparison between augmentation and the default settings rests on 37 runs; on the 30 runs made to test it, the difference has p = 0.22.
 - The gradient measurement describes the state of a stuck run. It does not show how a run gets there. The repair test has three runs per arm, all of them already stuck; whether the penalty prevents a run from getting stuck, and what it costs a run that learns normally, was not tested.
-- The experiments on settings were run on one task. The value function was removed on two tasks, on the second at one horizon only.
+- The experiments on settings were run on one task. The value function was removed on two tasks; on the second, three runs at horizon 15 and one at horizon 5.
+- The failure of horizon 5 on `walker-walk` is observed in three runs. Its cause is narrowed to the value estimate by one run without the value function; no remedy was tested.
 
 ## Repository layout
 
@@ -62,6 +68,7 @@ Stuck runs resumed with a change to the actor's training:
 | `results/startup/` | Runs that start late: action statistics and 30 more runs to 300 episodes |
 | `results/actor_gradient/` | Gradient of the actor's loss in saved checkpoints of stuck and learning runs |
 | `results/fix_test/` | Stuck runs resumed with a smaller Adam epsilon or a penalty on the actor's output |
+| `results/walker_h5/` | `walker-walk` with horizon 5: the value estimate diverges; the same horizon without the value function |
 | `scripts/` | Scripts that build the tables and figures above from the run logs |
 | `cluster/delta/` | Slurm job script and instructions for the runs on NCSA Delta |
 | `midterm/` | First phase of the project: Kaggle runs with an existing PyTorch port, midterm report |
@@ -80,6 +87,7 @@ python scripts/no_value_experiment.py      # results/no_value
 python scripts/startup_experiment.py       # results/startup
 python scripts/actor_gradient_table.py     # results/actor_gradient
 python scripts/fix_test_experiment.py      # results/fix_test
+python scripts/walker_h5_experiment.py     # results/walker_h5
 ```
 
 `scripts/open_loop_prediction.py` and `scripts/actor_gradient_diagnosis.py` produce the open-loop prediction errors and the gradient measurements. They need the training script, checkpoints and saved episodes, which are not in this repository.

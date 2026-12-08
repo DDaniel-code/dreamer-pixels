@@ -1,0 +1,9 @@
+run,horizon,value_function,train_seed,eval_return_at_300,eval_return_at_600,first_episode_imagined_return_above_200,episodes_above_200_of_600,max_imagined_return,imagined_return_at_600,train_return_episodes_501_600
+delta_walker_h5_s2,5,yes,2,17.1,18.1,2,599,1.872e+11,1.807e+11,21.0
+delta_novalue_walker_h5_s0,5,no,0,187.6,267.8,,0,1.662,1.413,236.9
+delta_walker_s0,15,yes,0,889.4,932.1,26,4,829,197.2,907.8
+delta_walker_s1,15,yes,1,929.1,966.9,,0,199.9,197.2,939.6
+delta_walker_s2,15,yes,2,696.0,971.3,598,2,201.7,200.8,916.4
+novalue_walker_h15_s0,15,no,0,745.6,979.8,,0,14.19,13.33,914.6
+novalue_walker_h15_s1,15,no,1,941.8,954.8,,0,14.24,13.21,896.9
+novalue_walker_h15_s2,15,no,2,948.2,801.1,,0,14.43,13.97,908.4
