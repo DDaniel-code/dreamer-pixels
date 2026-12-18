@@ -1,0 +1,66 @@
+run,task,setting,horizon,train_seed,episodes,resumed_at_300,regime,late_eval_return,late_real_value_eval,late_real_value_train,late_imagined,ratio_vs_eval,ratio_vs_train,max_imagined,episodes_above_bound,first_episode_above_bound,longest_streak_above_bound
+delta_aug_s0,cartpole-swingup,augmentation,15,0,1000,0,learning,594.6,118.93,109.73,97.44,0.819,0.888,124.0,0,,0
+delta_aug_s1,cartpole-swingup,augmentation,15,1,1000,0,learning,782.2,156.45,149.44,154.7,0.989,1.04,183.5,0,,0
+delta_aug_s2,cartpole-swingup,augmentation,15,2,1000,0,not_learning,75.0,15.01,14.68,8.985,0.599,0.612,22.49,0,,0
+delta_base_s0,cartpole-swingup,default,15,0,1000,0,learning,819.9,163.98,156.71,152.7,0.931,0.974,173.6,0,,0
+delta_base_s1,cartpole-swingup,default,15,1,1000,0,learning,825.0,165.01,157.29,156.0,0.945,0.992,179.0,0,,0
+delta_base_s2,cartpole-swingup,default,15,2,1000,0,learning,820.0,164.0,159.1,164.1,1.0,1.03,177.2,0,,0
+delta_basea10g_s2,cartpole-swingup,default (second GPU type),15,2,1000,0,learning,759.0,151.8,149.99,155.3,1.02,1.04,169.6,0,,0
+delta_h30_s0,cartpole-swingup,horizon 30,30,0,1000,0,learning,810.2,162.05,154.38,159.1,0.982,1.03,174.2,0,,0
+delta_h30_s1,cartpole-swingup,horizon 30,30,1,1000,0,learning,764.4,152.89,151.5,156.9,1.03,1.04,175.7,0,,0
+delta_h30_s2,cartpole-swingup,horizon 30,30,2,1000,0,learning,497.0,99.41,101.54,78.42,0.789,0.772,116.5,0,,0
+delta_h5_s0,cartpole-swingup,horizon 5,5,0,1000,0,learning,788.2,157.63,156.58,163.3,1.04,1.04,187.1,0,,0
+delta_h5_s1,cartpole-swingup,horizon 5,5,1,1000,0,learning,749.6,149.92,141.33,141.7,0.945,1.0,173.8,0,,0
+delta_h5_s2,cartpole-swingup,horizon 5,5,2,1000,0,learning,720.3,144.06,136.96,121.8,0.846,0.889,164.3,0,,0
+delta_initstd5_s0,cartpole-swingup,initial std 5,15,0,1000,0,learning,516.4,103.29,111.08,128.3,1.24,1.16,149.6,0,,0
+delta_initstd5_s1,cartpole-swingup,initial std 5,15,1,1000,0,learning,745.8,149.17,142.81,145.5,0.976,1.02,163.8,0,,0
+delta_initstd5_s2,cartpole-swingup,initial std 5,15,2,1000,0,learning,791.2,158.23,154.36,155.9,0.985,1.01,178.8,0,,0
+delta_noise06_s0,cartpole-swingup,exploration noise 0.6,15,0,1000,0,learning,833.6,166.72,144.93,162.9,0.977,1.12,184.6,0,,0
+delta_noise06_s1,cartpole-swingup,exploration noise 0.6,15,1,1000,0,learning,761.6,152.32,133.4,136.4,0.895,1.02,157.6,0,,0
+delta_noise06_s2,cartpole-swingup,exploration noise 0.6,15,2,1000,0,learning,771.8,154.36,133.96,133.0,0.861,0.993,155.5,0,,0
+delta_walker_s0,walker-walk,"walker-walk, horizon 15",15,0,1000,0,learning,969.9,193.98,188.02,198.4,1.02,1.06,829.0,15,26,1
+delta_walker_s1,walker-walk,"walker-walk, horizon 15",15,1,1000,0,learning,950.3,190.07,190.69,199.0,1.05,1.04,200.7,8,624,1
+delta_walker_s2,walker-walk,"walker-walk, horizon 15",15,2,1000,0,learning,975.3,195.07,188.26,198.2,1.02,1.05,207.9,8,598,1
+fix_ctrl_aug_s2,cartpole-swingup,repair: unchanged,15,2,600,1,not_learning,75.5,15.09,14.62,8.876,0.588,0.607,22.49,0,,0
+fix_ctrl_aug_s6,cartpole-swingup,repair: unchanged,15,6,600,1,learning,152.2,30.44,33.71,21.25,0.698,0.63,231.5,1,447,1
+fix_ctrl_aug_s7,cartpole-swingup,repair: unchanged,15,7,600,1,learning,258.3,51.66,52.03,47.87,0.927,0.92,87.64,0,,0
+fix_eps1e7_aug_s2,cartpole-swingup,repair: Adam eps 1e-7,15,2,600,1,learning,189.0,37.8,36.96,22.39,0.592,0.606,35.18,0,,0
+fix_eps1e7_aug_s6,cartpole-swingup,repair: Adam eps 1e-7,15,6,600,1,learning,160.3,32.05,33.12,45.61,1.42,1.38,82.64,0,,0
+fix_eps1e7_aug_s7,cartpole-swingup,repair: Adam eps 1e-7,15,7,600,1,learning,235.1,47.02,45.33,51.43,1.09,1.13,75.27,0,,0
+fix_eps1e8_aug_s2,cartpole-swingup,repair: Adam eps 1e-8,15,2,600,1,learning,176.0,35.21,37.54,41.79,1.19,1.11,63.9,0,,0
+fix_eps1e8_aug_s6,cartpole-swingup,repair: Adam eps 1e-8,15,6,600,1,learning,161.3,32.27,30.22,26.12,0.81,0.864,64.67,0,,0
+fix_eps1e8_aug_s7,cartpole-swingup,repair: Adam eps 1e-8,15,7,600,1,learning,211.9,42.39,48.42,51.93,1.23,1.07,70.38,0,,0
+fix_pen_aug_s2,cartpole-swingup,repair: output penalty,15,2,600,1,learning,309.8,61.96,58.47,66.56,1.07,1.14,83.42,0,,0
+fix_pen_aug_s6,cartpole-swingup,repair: output penalty,15,6,600,1,learning,222.4,44.49,48.09,58.47,1.31,1.22,69.25,0,,0
+fix_pen_aug_s7,cartpole-swingup,repair: output penalty,15,7,600,1,learning,273.8,54.76,57.94,51.51,0.941,0.889,107.9,0,,0
+startup_aug_s10,cartpole-swingup,"augmentation, 300 episodes",15,10,300,0,learning,514.3,102.86,93.64,85.04,0.827,0.908,108.4,0,,0
+startup_aug_s11,cartpole-swingup,"augmentation, 300 episodes",15,11,300,0,learning,549.7,109.94,101.94,100.2,0.912,0.983,110.5,0,,0
+startup_aug_s12,cartpole-swingup,"augmentation, 300 episodes",15,12,300,0,learning,451.6,90.31,95.73,76.7,0.849,0.801,85.1,0,,0
+startup_aug_s13,cartpole-swingup,"augmentation, 300 episodes",15,13,300,0,learning,301.1,60.22,62.8,54.92,0.912,0.874,84.04,0,,0
+startup_aug_s14,cartpole-swingup,"augmentation, 300 episodes",15,14,300,0,not_learning,74.9,14.98,14.59,9.825,0.656,0.673,19.01,0,,0
+startup_aug_s15,cartpole-swingup,"augmentation, 300 episodes",15,15,300,0,learning,493.3,98.65,95.99,93.68,0.95,0.976,102.6,0,,0
+startup_aug_s16,cartpole-swingup,"augmentation, 300 episodes",15,16,300,0,learning,609.3,121.86,126.76,106.9,0.877,0.843,132.6,0,,0
+startup_aug_s17,cartpole-swingup,"augmentation, 300 episodes",15,17,300,0,learning,507.0,101.41,96.73,87.33,0.861,0.903,98.47,0,,0
+startup_aug_s3,cartpole-swingup,"augmentation, 300 episodes",15,3,300,0,learning,468.0,93.6,92.35,86.05,0.919,0.932,94.82,0,,0
+startup_aug_s4,cartpole-swingup,"augmentation, 300 episodes",15,4,300,0,learning,519.5,103.89,106.5,96.56,0.929,0.907,116.8,0,,0
+startup_aug_s5,cartpole-swingup,"augmentation, 300 episodes",15,5,300,0,learning,447.7,89.55,94.33,85.73,0.957,0.909,102.1,0,,0
+startup_aug_s6,cartpole-swingup,"augmentation, 300 episodes",15,6,300,0,not_learning,74.6,14.92,14.68,9.623,0.645,0.655,19.54,0,,0
+startup_aug_s7,cartpole-swingup,"augmentation, 300 episodes",15,7,300,0,not_learning,75.1,15.02,14.64,9.713,0.646,0.663,21.12,0,,0
+startup_aug_s8,cartpole-swingup,"augmentation, 300 episodes",15,8,300,0,learning,474.8,94.97,92.02,83.11,0.875,0.903,91.69,0,,0
+startup_aug_s9,cartpole-swingup,"augmentation, 300 episodes",15,9,300,0,learning,510.9,102.18,96.64,92.44,0.905,0.957,110.3,0,,0
+startup_base_s10,cartpole-swingup,"default, 300 episodes",15,10,300,0,learning,604.6,120.92,114.54,88.59,0.733,0.773,114.4,0,,0
+startup_base_s11,cartpole-swingup,"default, 300 episodes",15,11,300,0,learning,438.7,87.74,96.67,95.01,1.08,0.983,117.2,0,,0
+startup_base_s12,cartpole-swingup,"default, 300 episodes",15,12,300,0,learning,374.6,74.92,81.06,76.9,1.03,0.949,85.58,0,,0
+startup_base_s13,cartpole-swingup,"default, 300 episodes",15,13,300,0,learning,444.7,88.95,91.95,80.91,0.91,0.88,96.34,0,,0
+startup_base_s14,cartpole-swingup,"default, 300 episodes",15,14,300,0,learning,493.5,98.69,97.6,89.48,0.907,0.917,126.7,0,,0
+startup_base_s15,cartpole-swingup,"default, 300 episodes",15,15,300,0,learning,496.6,99.31,100.11,100.1,1.01,1.0,123.0,0,,0
+startup_base_s16,cartpole-swingup,"default, 300 episodes",15,16,300,0,learning,539.0,107.81,101.62,91.05,0.845,0.896,100.5,0,,0
+startup_base_s17,cartpole-swingup,"default, 300 episodes",15,17,300,0,learning,497.2,99.45,103.91,97.08,0.976,0.934,130.7,0,,0
+startup_base_s3,cartpole-swingup,"default, 300 episodes",15,3,300,0,learning,455.2,91.04,92.33,85.19,0.936,0.923,102.4,0,,0
+startup_base_s4,cartpole-swingup,"default, 300 episodes",15,4,300,0,learning,518.6,103.72,100.11,94.84,0.914,0.947,122.5,0,,0
+startup_base_s5,cartpole-swingup,"default, 300 episodes",15,5,300,0,learning,446.1,89.21,89.91,79.17,0.887,0.881,96.39,0,,0
+startup_base_s6,cartpole-swingup,"default, 300 episodes",15,6,300,0,learning,492.8,98.56,93.28,89.02,0.903,0.954,105.9,0,,0
+startup_base_s7,cartpole-swingup,"default, 300 episodes",15,7,300,0,learning,503.4,100.69,96.83,95.05,0.944,0.982,115.7,0,,0
+startup_base_s8,cartpole-swingup,"default, 300 episodes",15,8,300,0,learning,491.7,98.35,95.79,93.15,0.947,0.973,105.6,0,,0
+startup_base_s9,cartpole-swingup,"default, 300 episodes",15,9,300,0,learning,441.0,88.19,95.23,94.14,1.07,0.989,113.6,0,,0
+delta_walker_h5_s2,walker-walk,"walker-walk, horizon 5",5,2,600,0,runaway,22.1,4.42,4.43,179700000000.0,40700000000.0,40500000000.0,187200000000.0,599,2,599

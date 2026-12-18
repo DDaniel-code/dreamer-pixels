@@ -30,6 +30,7 @@ The experiments below are on `cartpole-swingup` unless a row says otherwise. The
 | Why do some runs start late or never? | A stuck run outputs one end of the action range in every step. Almost every run begins this way and most leave within a few episodes. With augmentation 4 of 18 runs were still stuck after 300 episodes, with the default settings 0 of 19 (p = 0.046 over all runs, p = 0.22 on the 30 runs made to test it). | [`results/startup`](results/startup/README.md) |
 | Why does a stuck run stay stuck? | The gradient that reaches the actor's parameters is five to six orders of magnitude smaller than in a learning run and below the optimizer's epsilon in every parameter, so the actor no longer moves, although the run's own world model predicts more reward for other actions. | [`results/actor_gradient`](results/actor_gradient/README.md) |
 | Can a stuck run be freed? | A penalty on the actor's output before the squashing frees all three stuck runs at once; they reach 368.9 ± 78.0 after 300 more episodes, against 160.8 ± 92.0 unchanged. Lowering the actor's Adam epsilon from 1e-4 to 1e-7 or 1e-8 makes the actor move but gives no clear gain (200.5 ± 70.4 and 191.9 ± 24.5). | [`results/fix_test`](results/fix_test/README.md) |
+| Does the agent's imagined return match what it earns? | When a run learns, yes: over the 59 runs that learn, the imagined value at the end is 0.94 times the earned one (median), and 51 are within 20%. Stuck runs do not overestimate (0.59 to 0.66). Only the horizon-5 `walker-walk` run does, from episode 2 on. "Above the largest possible value" alone also flags four healthy runs; requiring two episodes in a row flags only the failing one. From existing logs, no new training. | [`results/imagination_gap`](results/imagination_gap/README.md) |
 
 Without the value function:
 
@@ -69,7 +70,9 @@ Horizon 5 on `walker-walk`:
 | `results/actor_gradient/` | Gradient of the actor's loss in saved checkpoints of stuck and learning runs |
 | `results/fix_test/` | Stuck runs resumed with a smaller Adam epsilon or a penalty on the actor's output |
 | `results/walker_h5/` | `walker-walk` with horizon 5: the value estimate diverges; the same horizon without the value function |
+| `results/imagination_gap/` | Imagined return against earned return for every run with a value function |
 | `scripts/` | Scripts that build the tables and figures above from the run logs |
+| `docs/` | Interactive page for `results/imagination_gap` (open `docs/imagination_gap/index.html` in a browser) |
 | `cluster/delta/` | Slurm job script and instructions for the runs on NCSA Delta |
 | `midterm/` | First phase of the project: Kaggle runs with an existing PyTorch port, midterm report |
 
@@ -88,6 +91,7 @@ python scripts/startup_experiment.py       # results/startup
 python scripts/actor_gradient_table.py     # results/actor_gradient
 python scripts/fix_test_experiment.py      # results/fix_test
 python scripts/walker_h5_experiment.py     # results/walker_h5
+python scripts/imagination_gap.py          # results/imagination_gap and docs/imagination_gap/data.js
 ```
 
 `scripts/open_loop_prediction.py` and `scripts/actor_gradient_diagnosis.py` produce the open-loop prediction errors and the gradient measurements. They need the training script, checkpoints and saved episodes, which are not in this repository.
