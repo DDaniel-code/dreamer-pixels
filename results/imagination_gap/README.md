@@ -24,7 +24,7 @@ Interactive page: [`docs/imagination_gap/index.html`](../../docs/imagination_gap
 - `return / 5` is a ruler, not a measurement of the true value. Rewards are not even over an episode, the batch holds states from older policies, and only one batch per episode is logged. Differences of 10 to 20% mean little.
 - The 12 repair runs share their first 300 episodes with the run they resume. The alarm test counts those episodes once.
 - The 10 runs without a value function are left out: their logged number is a sum over the horizon only.
-- The direct test is still missing: the same actions played in the model and in the simulator from the same state, using the saved checkpoints.
+- This page compares logs only. The direct test, with the saved checkpoints played in the simulator, is in [`results/dream_vs_real`](../dream_vs_real/README.md).
 
 ## Files
 

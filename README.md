@@ -31,6 +31,7 @@ The experiments below are on `cartpole-swingup` unless a row says otherwise. The
 | Why does a stuck run stay stuck? | The gradient that reaches the actor's parameters is five to six orders of magnitude smaller than in a learning run and below the optimizer's epsilon in every parameter, so the actor no longer moves, although the run's own world model predicts more reward for other actions. | [`results/actor_gradient`](results/actor_gradient/README.md) |
 | Can a stuck run be freed? | A penalty on the actor's output before the squashing frees all three stuck runs at once; they reach 368.9 ± 78.0 after 300 more episodes, against 160.8 ± 92.0 unchanged. Lowering the actor's Adam epsilon from 1e-4 to 1e-7 or 1e-8 makes the actor move but gives no clear gain (200.5 ± 70.4 and 191.9 ± 24.5). | [`results/fix_test`](results/fix_test/README.md) |
 | Does the agent's imagined return match what it earns? | When a run learns, yes: over the 59 runs that learn, the imagined value at the end is 0.94 times the earned one (median), and 51 are within 20%. Stuck runs do not overestimate (0.59 to 0.66). Only the horizon-5 `walker-walk` run does, from episode 2 on. "Above the largest possible value" alone also flags four healthy runs; requiring two episodes in a row flags only the failing one. From existing logs, no new training. | [`results/imagination_gap`](results/imagination_gap/README.md) |
+| Put back in the simulator, is the agent's belief right? | Mostly. 74 saved checkpoints each play 8 real episodes. Leaving the diverged run aside, the value function is 0.97 times the real discounted return (median) and within 20% for 61 of 72 checkpoints; it is more often too low than too high. In the diverged `walker-walk` run the value function says 1.8e11 where the real value is 4.0, and a 200-step rollout of the same world model says 4.3: the world model is fine and only the value function is broken. Comparing the value with a long rollout catches that run, but no signal the agent can compute ranks ordinary errors of 10 to 40% well (best rank correlation with the value's error: 0.32). | [`results/dream_vs_real`](results/dream_vs_real/README.md) |
 
 Without the value function:
 
@@ -71,8 +72,9 @@ Horizon 5 on `walker-walk`:
 | `results/fix_test/` | Stuck runs resumed with a smaller Adam epsilon or a penalty on the actor's output |
 | `results/walker_h5/` | `walker-walk` with horizon 5: the value estimate diverges; the same horizon without the value function |
 | `results/imagination_gap/` | Imagined return against earned return for every run with a value function |
+| `results/dream_vs_real/` | Saved checkpoints played in the simulator: real discounted return against the value function and long imagined rollouts |
 | `scripts/` | Scripts that build the tables and figures above from the run logs |
-| `docs/` | Interactive page for `results/imagination_gap` (open `docs/imagination_gap/index.html` in a browser) |
+| `docs/` | Interactive pages for `results/imagination_gap` and `results/dream_vs_real` (open `docs/imagination_gap/index.html` or `docs/dream_vs_real/index.html` in a browser) |
 | `cluster/delta/` | Slurm job script and instructions for the runs on NCSA Delta |
 | `midterm/` | First phase of the project: Kaggle runs with an existing PyTorch port, midterm report |
 
@@ -92,9 +94,10 @@ python scripts/actor_gradient_table.py     # results/actor_gradient
 python scripts/fix_test_experiment.py      # results/fix_test
 python scripts/walker_h5_experiment.py     # results/walker_h5
 python scripts/imagination_gap.py          # results/imagination_gap and docs/imagination_gap/data.js
+python scripts/dream_vs_real_report.py     # results/dream_vs_real and docs/dream_vs_real/data.js (needs numpy)
 ```
 
-`scripts/open_loop_prediction.py` and `scripts/actor_gradient_diagnosis.py` produce the open-loop prediction errors and the gradient measurements. They need the training script, checkpoints and saved episodes, which are not in this repository.
+`scripts/open_loop_prediction.py`, `scripts/actor_gradient_diagnosis.py` and `scripts/dream_vs_real.py` produce the open-loop prediction errors, the gradient measurements and the per-checkpoint files in `results/dream_vs_real/raw/`. They need the training script, checkpoints and saved episodes, which are not in this repository.
 
 ## Midterm phase
 

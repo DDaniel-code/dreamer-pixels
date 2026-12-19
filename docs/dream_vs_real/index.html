@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dream against reality - Dreamer from Pixels</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface-1: #ffffff;
+  --text-primary: #191919; --text-secondary: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894;
+  --wash: rgba(37,125,224,0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888;
+    --wash: rgba(51,140,237,0.14);
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body.viz-root {
+  background: var(--page); color: var(--text-primary);
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 960px; margin: 0 auto; padding: 28px 20px 64px; }
+header.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; font-weight: 650; }
+h2 { font-size: 19px; margin: 0 0 4px; font-weight: 650; }
+p { margin: 0 0 10px; }
+.lede { color: var(--text-secondary); max-width: 720px; }
+.sub { color: var(--text-secondary); font-size: 14px; margin-bottom: 12px; max-width: 760px; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-top: 20px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 20px; }
+.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.tile .label { color: var(--text-secondary); font-size: 13px; }
+.tile .value { font-size: 30px; font-weight: 650; line-height: 1.2; margin-top: 2px; }
+.tile .note { color: var(--text-secondary); font-size: 12.5px; margin-top: 2px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-1); flex: none; }
+.seg button { border: 0; background: transparent; color: var(--text-secondary); padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--wash); color: var(--text-primary); font-weight: 600; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 6px; }
+.chip { border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--wash); border-color: var(--series-1); font-weight: 600; }
+select { font: inherit; font-size: 13px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); max-width: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--text-secondary); margin: 6px 0 2px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.key-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.key-line { width: 18px; height: 0; border-top: 2px solid; display: inline-block; }
+.key-dash { width: 18px; height: 0; border-top: 1.5px dashed var(--text-secondary); display: inline-block; }
+.plot { position: relative; width: 100%; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--text-secondary); }
+svg .tick { font-variant-numeric: tabular-nums; }
+svg .lab { fill: var(--text-primary); font-size: 12.5px; }
+.grid { stroke: var(--grid); stroke-width: 1; }
+.axis { stroke: var(--axis); stroke-width: 1; }
+.ref { stroke: var(--text-secondary); stroke-width: 1.5; stroke-dasharray: 6 4; fill: none; }
+.s1 { stroke: var(--series-1); } .s2 { stroke: var(--series-2); } .s3 { stroke: var(--series-3); }
+.f1 { fill: var(--series-1); } .f2 { fill: var(--series-2); } .f3 { fill: var(--series-3); }
+.line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.dot { stroke: var(--surface-1); stroke-width: 2; cursor: pointer; }
+.dot.sel { stroke: var(--text-primary); }
+.cross { stroke: var(--axis); stroke-width: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); min-width: 150px; z-index: 5; display: none; }
+.tip .t { color: var(--text-secondary); margin-bottom: 4px; }
+.tip .r { display: flex; justify-content: space-between; gap: 14px; align-items: center; }
+.tip .r b { font-weight: 650; font-variant-numeric: tabular-nums; }
+.tip .r span { color: var(--text-secondary); display: inline-flex; align-items: center; gap: 6px; }
+.story { border-left: 3px solid var(--series-1); padding: 2px 0 2px 12px; margin: 8px 0 4px; max-width: 760px; }
+details { margin-top: 12px; font-size: 13px; }
+summary { cursor: pointer; color: var(--text-secondary); }
+.scroll { max-height: 300px; overflow: auto; margin-top: 8px; border: 1px solid var(--border); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+th, td { text-align: right; padding: 5px 10px; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; white-space: nowrap; }
+th:first-child, td:first-child, th.l, td.l { text-align: left; }
+th { position: sticky; top: 0; background: var(--surface-1); color: var(--text-secondary); font-weight: 600; }
+.sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px 28px; margin: 12px 0; }
+.sliders label { display: block; font-size: 13px; color: var(--text-secondary); }
+.sliders output { color: var(--text-primary); font-weight: 650; }
+input[type=range] { width: 100%; accent-color: var(--series-1); }
+.badge { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 12px; border: 1px solid var(--border); color: var(--text-primary); }
+ul.plain { margin: 6px 0 0; padding-left: 20px; }
+ul.plain li { margin-bottom: 6px; }
+footer { color: var(--text-secondary); font-size: 13px; margin-top: 28px; }
+a { color: var(--series-1); }
+.band { stroke: none; opacity: 0.16; }
+.note { color: var(--text-secondary); font-size: 13px; max-width: 760px; margin-top: 10px; }
+nav.pages { font-size: 13px; margin-bottom: 10px; color: var(--text-secondary); }
+</style>
+</head>
+<body class="viz-root">
+<main>
+  <nav class="pages" data-i18n-html="nav"></nav>
+  <header class="top">
+    <div>
+      <h1 data-i18n="title"></h1>
+      <p class="lede" data-i18n="lede"></p>
+    </div>
+    <div class="seg" role="group" aria-label="Language">
+      <button id="lang-en" aria-pressed="true">EN</button>
+      <button id="lang-zh" aria-pressed="false">中文</button>
+    </div>
+  </header>
+
+  <section class="tiles" id="tiles"></section>
+
+  <section class="card">
+    <h2 data-i18n="s1_title"></h2>
+    <p class="sub" data-i18n="s1_sub"></p>
+    <div class="controls"><div class="seg" role="group" id="beliefs" aria-label="Belief"></div></div>
+    <div class="controls" id="stages"></div>
+    <p class="story" id="belieftext"></p>
+    <div class="legend" id="legend1"></div>
+    <div class="plot" id="scatter"></div>
+    <details><summary data-i18n="table_all"></summary><div class="scroll" id="table1"></div></details>
+  </section>
+
+  <section class="card" id="card2">
+    <h2 data-i18n="s2_title"></h2>
+    <p class="sub" data-i18n="s2_sub"></p>
+    <div class="controls" id="stories"></div>
+    <div class="controls">
+      <select id="cksel" aria-label="Checkpoint"></select>
+      <div class="seg" role="group" aria-label="Scale">
+        <button id="sc-lin" aria-pressed="true" data-i18n="linear"></button>
+        <button id="sc-log" aria-pressed="false" data-i18n="log"></button>
+      </div>
+    </div>
+    <p class="story" id="storytext"></p>
+    <div class="legend" id="legend2"></div>
+    <div class="plot" id="series"></div>
+    <details><summary data-i18n="table_ck"></summary><div class="scroll" id="table2"></div></details>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="s3_title"></h2>
+    <p class="sub" data-i18n="s3_sub"></p>
+    <div class="controls" id="signals"></div>
+    <div class="controls"><div class="seg" role="group" id="targets" aria-label="Gap"></div></div>
+    <p class="story" id="signaltext"></p>
+    <div class="tiles" id="sigtiles" style="margin-top:8px"></div>
+    <div class="legend" id="legend3"></div>
+    <div class="plot" id="sigplot"></div>
+    <p class="note" data-i18n="s3_note"></p>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="s4_title"></h2>
+    <p class="sub" data-i18n="s4_sub"></p>
+    <div class="legend" id="legend4"></div>
+    <div class="plot" id="drift"></div>
+    <p class="note" id="drifttext"></p>
+    <details><summary data-i18n="table_drift"></summary><div class="scroll" id="table4"></div></details>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="s5_title"></h2>
+    <ul class="plain" id="method"></ul>
+  </section>
+
+  <footer data-i18n-html="footer"></footer>
+</main>
+<div class="tip" id="tip"></div>
+
+<script src="data.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
