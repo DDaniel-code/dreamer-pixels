@@ -33,3 +33,5 @@ midterm/output/pdf/*.bbl
 midterm/output/pdf/*.blg
 midterm/output/pdf/*.log
 midterm/output/pdf/*.out
+# Per-state arrays that scripts/dream_vs_real_report.py reads (13 MB in total)
+!results/dream_vs_real/raw/*.npz
