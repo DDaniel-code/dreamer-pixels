@@ -16,6 +16,23 @@ Interactive page: [`docs/dream_vs_real/index.html`](../../docs/dream_vs_real/ind
 - **Signals that only look at the world model do not see the diverged run.** Of 74 checkpoints, its rollout spread is the second lowest and its re-encoding error is in the lowest fifth.
 - **Open loop, a specific future is lost within a few dozen steps.** With the real actions replayed inside the model and no observations, the error of the predicted reward (range 0 to 2 per step) is 0.03 after 1 step, 0.08 after 15 and 0.47 after 50 on `cartpole-swingup`; on `walker-walk` it is 0.03, 0.45 and 1.77 (6 checkpoints from 2 runs).
 
+## How the divergence starts
+
+The diverged run's early checkpoints were not saved, so two short runs were added on `walker-walk` with the same seed (2): one with horizon 5, the setting of the diverged run, and one with horizon 15, the default. Each saved 12 checkpoints during its first 50 training episodes (after 1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30 and 50), and each checkpoint was measured like all the others. These 24 checkpoints are in [`onset.csv`](onset.csv) and are not part of any number above.
+
+| training episodes | horizon 5: value | real | 200-step rollout | horizon 15: value | real | 200-step rollout |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 59.8 | 5.3 | 6.3 | 57.9 | 4.6 | 17.7 |
+| 3 | 92.2 | 4.1 | 11.2 | 21.4 | 19.2 | 36.9 |
+| 4 | 517 | 4.4 | 5.2 | 30.0 | 2.7 | 14.5 |
+| 10 | 3.2e4 | 4.3 | 4.8 | 15.7 | 4.9 | 6.1 |
+| 50 | 1.6e7 | 7.2 | 6.1 | 83.7 | 59.7 | 78.1 |
+
+- **Both runs start out too high, and only one comes back.** After one training episode both value functions say about 58 to 60 where the real value is about 5. With horizon 15 the value comes back near the real one (83.7 against 59.7 after 50 episodes, and the agent scores 294). With horizon 5 it passes the bound of 200 at the checkpoint after 4 episodes and grows to 1.6e7 after 50, while the real value stays between 4.1 and 7.2.
+- **The world model is not what breaks.** The 200-step rollout of the horizon-5 run stays between 0.7 and 11.9 for all 12 checkpoints.
+- **The bound catches it within a few episodes.** The check from `results/imagination_gap` (logged imagined return above 200 for two episodes in a row) fires at training episode 5 and never in the horizon-15 run. The one-step mismatch of the value is 1.83 after 3 episodes, one checkpoint before the bound is passed and already above the largest value among the 72 healthy checkpoints (1.65), though only slightly; in the horizon-15 run it never exceeds 1.23.
+- This is one seed. The original `delta_walker_h5_s2` also diverged (above the bound from its second episode on), and it is the only other horizon-5 run on `walker-walk`. Why horizon 5 is fragile was not tested. One fact that may matter: with 5 imagined steps the rewards make up about 5% of the training target (about 14% with 15), and the rest is the value function's own output.
+
 ## How it is measured
 
 - Each checkpoint plays 8 episodes of 500 agent steps with actions sampled from its policy, no added exploration noise, and fixed simulator seeds. Only the first 350 states of each episode are used.
@@ -26,14 +43,17 @@ Interactive page: [`docs/dream_vs_real/index.html`](../../docs/dream_vs_real/ind
 ## Limits
 
 - Eight episodes per checkpoint. The standard error of the gap is about 1 (median) on a scale of 0 to 200.
-- One diverged run, two checkpoints, both from long after the value had exploded. Checkpoints from the first episodes, where it starts, are not here yet.
+- One diverged run in the main set, two checkpoints, both from long after the value had exploded. Its start is shown with a second run of the same settings and seed, not with the original run.
+- The comparison of horizon 5 and horizon 15 in the first 50 episodes is one pair of runs with one seed.
 - Only runs whose checkpoints were kept: 45 of the 65 runs in `results/imagination_gap`.
 - Ten signal/target pairs were tried on 72 points. Read the best ones with care.
 - The `walker-walk` open-loop curve rests on 6 checkpoints from 2 runs.
 
 ## Files
 
-- [`dream_vs_real.csv`](dream_vs_real.csv): one row per checkpoint.
+- [`dream_vs_real.csv`](dream_vs_real.csv): one row per checkpoint saved after 300 episodes or later.
+- [`onset.csv`](onset.csv): the same columns for the 24 checkpoints of the first 50 episodes.
+- `onset_logs/<run>.csv`: the training logs of the two short runs (return and imagined return per episode).
 - `raw/<run>@<episode>.json` and `.npz`: the summary and the per-state arrays for each checkpoint.
 - [`../../scripts/dream_vs_real.py`](../../scripts/dream_vs_real.py): the measurement. It needs the training script and the checkpoints, which are not in this repository.
-- [`../../scripts/dream_vs_real_report.py`](../../scripts/dream_vs_real_report.py): rebuilds the CSV and the page's data file from `raw/`.
+- [`../../scripts/dream_vs_real_report.py`](../../scripts/dream_vs_real_report.py): rebuilds both CSVs and the page's data file from `raw/` and `onset_logs/`.
