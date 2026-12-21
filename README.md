@@ -74,7 +74,7 @@ Horizon 5 on `walker-walk`:
 | `results/imagination_gap/` | Imagined return against earned return for every run with a value function |
 | `results/dream_vs_real/` | Saved checkpoints played in the simulator: real discounted return against the value function and long imagined rollouts |
 | `scripts/` | Scripts that build the tables and figures above from the run logs |
-| `docs/` | Interactive pages for `results/imagination_gap` and `results/dream_vs_real` (open `docs/imagination_gap/index.html` or `docs/dream_vs_real/index.html` in a browser), and a short write-up of both in English and Chinese (`docs/writeup/index.html`) |
+| `docs/` | Interactive pages for `results/imagination_gap` and `results/dream_vs_real` (open `docs/imagination_gap/index.html` or `docs/dream_vs_real/index.html` in a browser), and a short write-up of both in English and Chinese (`docs/writeup/index.html`). Published at https://ddaniel-code.github.io/dreamer-pixels/ |
 | `cluster/delta/` | Slurm job script and instructions for the runs on NCSA Delta |
 | `midterm/` | First phase of the project: Kaggle runs with an existing PyTorch port, midterm report |
 

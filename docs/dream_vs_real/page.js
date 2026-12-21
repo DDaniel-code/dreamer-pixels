@@ -17,7 +17,7 @@ var ONSET = (D.onset || []).slice().sort(function (a, b) { return a.horizon - b.
 
 var T = {
 en: {
-  nav: "Dreamer from Pixels \u00b7 <a href=\"../imagination_gap/\">Part 1: belief during training</a> \u00b7 Part 2: dream against reality \u00b7 <a href=\"../writeup/\">Summary</a>",
+  nav: "<a href=\"../\">Dreamer from Pixels</a> \u00b7 <a href=\"../imagination_gap/\">Part 1: belief during training</a> \u00b7 Part 2: dream against reality \u00b7 <a href=\"../writeup/\">Summary</a>",
   title: "Dream against reality",
   lede: "Dreamer improves its behaviour inside its own imagination and trusts a value estimate built there. Here the saved agents go back into the simulator. Each plays 8 real episodes, and for every moment of those episodes we compare what really followed with what the agent believed would follow.",
   t_ck: "Checkpoints tested", t_ck_n: "from {r} training runs, 8 real episodes each",
@@ -90,7 +90,7 @@ en: {
   task_cartpole: "Cart-pole swing-up", task_walker: "Walker walk", ckpts: "checkpoints"
 },
 zh: {
-  nav: "Dreamer from Pixels \u00b7 <a href=\"../imagination_gap/\">第一部分：训练中的估计</a> \u00b7 第二部分：想象对现实 \u00b7 <a href=\"../writeup/\">总结</a>",
+  nav: "<a href=\"../\">Dreamer from Pixels</a> \u00b7 <a href=\"../imagination_gap/\">第一部分：训练中的估计</a> \u00b7 第二部分：想象对现实 \u00b7 <a href=\"../writeup/\">总结</a>",
   title: "想象对现实",
   lede: "Dreamer 在自己的想象里改进行为，并且相信在想象里得到的价值估计。这里把保存下来的智能体放回模拟器，每个真实地玩 8 局。对这些局里的每一个时刻，我们比较之后真正发生的事和智能体当时相信会发生的事。",
   t_ck: "测试的 checkpoint", t_ck_n: "来自 {r} 次训练，每个玩 8 局真实游戏",
