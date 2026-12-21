@@ -209,7 +209,7 @@ en: {
   m5: "A run is \u201cnot learning\u201d when its evaluation return at the end is below 120 on cartpole-swingup, and \u201crunaway\u201d when its belief at the end is above twice the ceiling.",
   m6: "Two kinds of failure appear. In one the belief is wrong and the belief itself shows it. In the other the belief is roughly right and the agent still does not learn. A warning built on the belief can only see the first kind.",
   m7: "This page uses training logs only. The direct test, with the saved checkpoints played in the simulator, is Part 2 (link at the bottom).",
-  footer: "Data: <code>results/*/runs/*/dreamer_returns.csv</code>. Built by <code>scripts/imagination_gap.py</code>. Part of <a href=\"https://github.com/DDaniel-code/dreamer-pixels\">Dreamer from Pixels</a>. Next: <a href=\"../dream_vs_real/\">Part 2, dream against reality</a>.",
+  footer: "Data: <code>results/*/runs/*/dreamer_returns.csv</code>. Built by <code>scripts/imagination_gap.py</code>. Part of <a href=\"https://github.com/DDaniel-code/dreamer-pixels\">Dreamer from Pixels</a>. Next: <a href=\"../dream_vs_real/\">Part 2, dream against reality</a>. Short write-up: <a href=\"../writeup/\">When does an agent fool itself?</a>",
   c_imag: "Imagined", c_real: "Earned", c_ratio: "Ratio", c_eval: "Evaluation return", c_over: "Episodes above 200", c_regime: "State"
 },
 zh: {
@@ -256,7 +256,7 @@ zh: {
   m5: "\u201c\u6ca1\u6709\u5b66\u8d77\u6765\u201d\u6307\u7ed3\u675f\u65f6 cartpole-swingup \u7684\u8bc4\u4f30\u5206\u6570\u4f4e\u4e8e 120\uff1b\u201c\u5931\u63a7\u201d\u6307\u7ed3\u675f\u65f6\u7684\u4f30\u8ba1\u8d85\u8fc7\u4e0a\u9650\u7684\u4e24\u500d\u3002",
   m6: "\u5931\u8d25\u6709\u4e24\u79cd\u3002\u4e00\u79cd\u662f\u4f30\u8ba1\u9519\u4e86\uff0c\u800c\u4e14\u4ece\u4f30\u8ba1\u672c\u8eab\u5c31\u80fd\u770b\u51fa\u6765\u3002\u53e6\u4e00\u79cd\u662f\u4f30\u8ba1\u5927\u81f4\u6ca1\u9519\uff0c\u4f46\u667a\u80fd\u4f53\u8fd8\u662f\u5b66\u4e0d\u52a8\u3002\u9760\u4f30\u8ba1\u505a\u7684\u8b66\u62a5\u53ea\u80fd\u770b\u5230\u7b2c\u4e00\u79cd\u3002",
   m7: "这一页只用了训练日志。直接的检验，也就是把保存的 checkpoint 放回模拟器里跑，在第二部分（链接在页面底部）。",
-  footer: "\u6570\u636e\uff1a<code>results/*/runs/*/dreamer_returns.csv</code>\u3002\u7531 <code>scripts/imagination_gap.py</code> \u751f\u6210\u3002\u5c5e\u4e8e <a href=\"https://github.com/DDaniel-code/dreamer-pixels\">Dreamer from Pixels</a> \u9879\u76ee\u3002 下一页：<a href=\"../dream_vs_real/\">第二部分，想象对现实</a>。",
+  footer: "\u6570\u636e\uff1a<code>results/*/runs/*/dreamer_returns.csv</code>\u3002\u7531 <code>scripts/imagination_gap.py</code> \u751f\u6210\u3002\u5c5e\u4e8e <a href=\"https://github.com/DDaniel-code/dreamer-pixels\">Dreamer from Pixels</a> \u9879\u76ee\u3002 下一页：<a href=\"../dream_vs_real/\">第二部分，想象对现实</a>。短文总结：<a href=\"../writeup/\">智能体什么时候在骗自己？</a>",
   c_imag: "\u60f3\u8c61", c_real: "\u5b9e\u9645", c_ratio: "\u6bd4\u503c", c_eval: "\u8bc4\u4f30\u5206\u6570", c_over: "\u8d85\u8fc7 200 \u7684\u8f6e\u6570", c_regime: "\u72b6\u6001"
 }};
 function t(k, v) { var s = T[lang][k] || T.en[k] || k; if (v) Object.keys(v).forEach(function (n) { s = s.split("{" + n + "}").join(v[n]); }); return s; }
