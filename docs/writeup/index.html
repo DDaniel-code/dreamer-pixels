@@ -134,8 +134,8 @@ html[lang="en"] span[data-lang="en"], html[lang="zh-CN"] span[data-lang="zh"] { 
       <li><b>What caught it was not self-doubt.</b> The ceiling of 200 is a fact about the task that comes from outside the agent. The model’s own sense of uncertainty was among the least useful signals we tried.</li>
       <li><b>The agent can know that it is absurdly wrong. It cannot know that it is 20% wrong.</b></li>
     </ul>
-    <p>Next to other work on world models: <a href="https://arxiv.org/abs/2604.25416">Biased Dreams</a> (2026) reports that imagination in this kind of model drifts toward optimistic regions, and that the usual check, disagreement between several models, does not detect it. <a href="https://arxiv.org/abs/2606.27326">Hansen and Wang</a> (2026) do predict where a much larger world model goes wrong, at the level of images. Our case is far smaller and looks at scores, but it has complete training histories, failures included.</p>
-    <p>For language models there is a similar split. This is our analogy, not a result. <a href="https://arxiv.org/abs/2510.09033">One study</a> finds that hallucinations made up from nothing leave a trace in the model’s internal state, while those that follow a wrong but familiar association look like truth from the inside. In both cases, the errors a system can see in itself are the crude ones.</p>
+    <p>Next to other work on world models: <a href="https://arxiv.org/abs/2604.25416">Biased Dreams</a> (2026) reports that long imagined rollouts in this kind of model are pulled toward regions the model knows well, which made them overestimate reward. A common check, disagreement between several models, picked up local uncertainty but not the error that builds up along the rollout. Our own long rollouts did not come out optimistic: they were 0.94 of reality at the median. <a href="https://arxiv.org/abs/2606.27326">Hansen and Wang</a> (2026) do predict where a much larger world model goes wrong, at the level of images, using signals from inside the model. Two of those signals are close relatives of checks that told us little about scores. Our case is far smaller and looks at scores, but it has complete training histories, failures included.</p>
+    <p>For language models there is a similar split. This is our analogy, not a result. <a href="https://arxiv.org/abs/2510.09033">One study</a> of two open models finds that hallucinations made up from nothing leave a trace in the model’s internal state, while those that follow a wrong but familiar association look like truth from the inside. In both cases, the errors a system can see in itself are the crude ones.</p>
 
     <h2>Limits</h2>
     <ul class="small">
@@ -185,8 +185,8 @@ html[lang="en"] span[data-lang="en"], html[lang="zh-CN"] span[data-lang="zh"] { 
       <li><b>发现它靠的不是自我怀疑。</b>上限 200 是关于任务的一个事实，来自智能体之外。模型自己报告的不确定程度，是我们试过的信号里最没用的之一。</li>
       <li><b>智能体能知道自己错得离谱，却不能知道自己错了 20%。</b></li>
     </ul>
-    <p>和世界模型方面的其他研究放在一起看：<a href="https://arxiv.org/abs/2604.25416">Biased Dreams</a>（2026）报告说，这类模型的想象会滑向乐观的区域，而常用的检查（看几个模型之间的分歧）发现不了。<a href="https://arxiv.org/abs/2606.27326">Hansen 和 Wang</a>（2026）在一个大得多的世界模型上做到了预测哪里会出错，不过看的是画面。我们的例子小得多，看的是分数，但有完整的训练过程，包括失败的那些。</p>
-    <p>语言模型那边也有类似的分界。这是我们的类比，不是实验结果。<a href="https://arxiv.org/abs/2510.09033">有一项研究</a>发现，凭空编出来的幻觉会在模型内部状态里留下痕迹，而顺着一个错误但熟悉的联想编出来的，从内部看和说真话一样。两种情况下，系统能在自己身上看到的都只是粗糙的错误。</p>
+    <p>和世界模型方面的其他研究放在一起看：<a href="https://arxiv.org/abs/2604.25416">Biased Dreams</a>（2026）报告说，这类模型的长想象会被拉向模型熟悉的区域，结果高估了奖励；常用的检查（看几个模型之间的分歧）能反映局部的不确定，却反映不出沿着想象一路累积的误差。我们自己的长想象并不乐观：中位数是现实的 0.94 倍。<a href="https://arxiv.org/abs/2606.27326">Hansen 和 Wang</a>（2026）在一个大得多的世界模型上，用模型内部的信号做到了预测哪里会出错，不过看的是画面。其中两个信号和我们试过的检查是近亲，而那两个检查对判断分数的误差帮助很小。我们的例子小得多，看的是分数，但有完整的训练过程，包括失败的那些。</p>
+    <p>语言模型那边也有类似的分界。这是我们的类比，不是实验结果。<a href="https://arxiv.org/abs/2510.09033">有一项研究</a>在两个开源模型上发现，凭空编出来的幻觉会在模型内部状态里留下痕迹，而顺着一个错误但熟悉的联想编出来的，从内部看和说真话一样。两种情况下，系统能在自己身上看到的都只是粗糙的错误。</p>
 
     <h2>局限</h2>
     <ul class="small">
