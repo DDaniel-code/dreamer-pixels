@@ -17,6 +17,18 @@ Our implementation reaches the reference implementation's scores at 1M environme
 
 Tables for every run, the walker-walk curves and a test of the world model's open-loop predictions are in [`results/delta_1m`](results/delta_1m/README.md).
 
+## System architecture
+
+The agent, as trained:
+
+![The agent: environment and replay, a world model, and behaviour learned in imagination](docs/architecture-agent.svg)
+
+The experiment system around it:
+
+![The experiment system: launch, train, analyse, publish](docs/architecture-system.svg)
+
+The training script is the team's own PyTorch code and lives in a private repository, so it is drawn dashed. This repository holds the Slurm job scripts (`cluster/delta/`), the run logs and results (`results/`), the analysis scripts (`scripts/`) and the pages (`docs/`); checkpoints and saved episodes stay on the cluster.
+
 ## Experiments
 
 The experiments below are on `cartpole-swingup` unless a row says otherwise. The project has 63 training runs, and 12 more that resume a stuck run.
