@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When does an agent fool itself? - Dreamer from Pixels</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface-1: #ffffff;
+  --text-primary: #191919; --text-secondary: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894;
+  --wash: rgba(37,125,224,0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888;
+    --wash: rgba(51,140,237,0.14);
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body.viz-root { background: var(--page); color: var(--text-primary); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 28px 20px 64px; }
+header.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; font-weight: 650; }
+h2 { font-size: 20px; margin: 34px 0 8px; font-weight: 650; }
+p { margin: 0 0 14px; }
+ul { margin: 0 0 14px; padding-left: 22px; }
+li { margin-bottom: 8px; }
+.lede { color: var(--text-secondary); margin-bottom: 4px; }
+nav.pages { font-size: 13px; margin-bottom: 10px; color: var(--text-secondary); }
+a { color: var(--series-1); }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-1); flex: none; }
+.seg button { border: 0; background: transparent; color: var(--text-secondary); padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--wash); color: var(--text-primary); font-weight: 600; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 22px 0 6px; }
+.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.tile .value { font-size: 26px; font-weight: 650; line-height: 1.2; }
+.tile .note { color: var(--text-secondary); font-size: 12.5px; line-height: 1.45; margin-top: 4px; }
+figure { margin: 18px 0 20px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px 16px 12px; }
+figcaption { color: var(--text-secondary); font-size: 13px; line-height: 1.5; margin-top: 8px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.key-line { width: 18px; height: 0; border-top: 2px solid; display: inline-block; }
+.key-dash { width: 18px; height: 0; border-top: 1.5px dashed var(--text-secondary); display: inline-block; }
+.plot { position: relative; width: 100%; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--text-secondary); }
+svg .tick { font-variant-numeric: tabular-nums; }
+svg .lab { fill: var(--text-primary); font-size: 12.5px; }
+.grid { stroke: var(--grid); stroke-width: 1; }
+.axis { stroke: var(--axis); stroke-width: 1; }
+.ref { stroke: var(--text-secondary); stroke-width: 1.5; stroke-dasharray: 6 4; fill: none; }
+.line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.thin { fill: none; stroke: var(--text-secondary); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.cross { stroke: var(--axis); stroke-width: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; line-height: 1.5; box-shadow: 0 4px 14px rgba(0,0,0,0.12); min-width: 170px; z-index: 5; display: none; }
+.tip .t { color: var(--text-secondary); margin-bottom: 4px; }
+.tip .r { display: flex; justify-content: space-between; gap: 14px; align-items: center; }
+.tip .r b { font-weight: 650; font-variant-numeric: tabular-nums; }
+.tip .r span { color: var(--text-secondary); display: inline-flex; align-items: center; gap: 6px; }
+.small { color: var(--text-secondary); font-size: 14px; }
+footer { color: var(--text-secondary); font-size: 13px; margin-top: 34px; border-top: 1px solid var(--border); padding-top: 14px; }
+[data-lang] { display: none; }
+html[lang="en"] [data-lang="en"], html[lang="zh-CN"] [data-lang="zh"] { display: block; }
+html[lang="en"] span[data-lang="en"], html[lang="zh-CN"] span[data-lang="zh"] { display: inline; }
+</style>
+</head>
+<body class="viz-root">
+<main>
+  <nav class="pages">
+    <span data-lang="en"><a href="../">Dreamer from Pixels</a> · <a href="../imagination_gap/">Part 1: belief during training</a> · <a href="../dream_vs_real/">Part 2: dream against reality</a> · Summary</span>
+    <span data-lang="zh"><a href="../">Dreamer from Pixels</a> · <a href="../imagination_gap/">第一部分：训练中的估计</a> · <a href="../dream_vs_real/">第二部分：想象对现实</a> · 总结</span>
+  </nav>
+  <header class="top">
+    <div>
+      <h1><span data-lang="en">When does an agent fool itself?</span><span data-lang="zh">智能体什么时候在骗自己？</span></h1>
+      <p class="lede"><span data-lang="en">Notes from 65 training runs of Dreamer, an agent that learns inside its own imagination.</span><span data-lang="zh">来自 65 次 Dreamer 训练的记录。Dreamer 是一个在自己的想象里学习的智能体。</span></p>
+    </div>
+    <div class="seg" role="group" aria-label="Language">
+      <button id="lang-en" aria-pressed="true">EN</button>
+      <button id="lang-zh" aria-pressed="false">中文</button>
+    </div>
+  </header>
+
+  <section class="tiles">
+    <div class="tile"><div class="value">0.97</div><div class="note"><span data-lang="en">what the agent believes ÷ what really happens, typical checkpoint</span><span data-lang="zh">智能体相信的 ÷ 真实发生的，典型的 checkpoint</span></div></div>
+    <div class="tile"><div class="value">61 / 72</div><div class="note"><span data-lang="en">checkpoints whose belief is within 20% of reality</span><span data-lang="zh">估计与现实相差 20% 以内的 checkpoint</span></div></div>
+    <div class="tile"><div class="value">1.8×10¹¹</div><div class="note"><span data-lang="en">believed by the one run that fooled itself; the real value was 4.0</span><span data-lang="zh">唯一骗了自己的那次训练相信的值；真实值是 4.0</span></div></div>
+    <div class="tile"><div class="value">0.32</div><div class="note"><span data-lang="en">best warning signal for ordinary errors; chance alone gives up to 0.23</span><span data-lang="zh">对普通误差最好的预警信号；纯属偶然也能到 0.23</span></div></div>
+  </section>
+
+  <!-- ======================= English ======================= -->
+  <article data-lang="en">
+    <h2>The question</h2>
+    <p>Dreamer learns a model of its world from camera frames. It then improves its behaviour by imagining short futures inside that model. A second network, the value function, sums up everything beyond those few imagined steps in one number: how much reward is still to come. The agent acts on that number. While it trains, nothing checks the number against the real world.</p>
+    <p>So there are two questions. Can such an agent be badly wrong about how well it is doing? And if it is, can it find out using only what it has inside?</p>
+    <p>We could check this on a small scale. This project is a from-scratch reproduction of Dreamer V1 (2019) on two control tasks, cart-pole swing-up and walker walk. We kept the training logs of 65 runs and the saved checkpoints of 45 of them, including the runs that failed.</p>
+
+    <h2>1. Most of the time, it does not fool itself</h2>
+    <p>First the logs (<a href="../imagination_gap/">Part 1</a>). In the 59 runs that learned the task, the return the agent imagined was 0.94 times the return it then earned (median). It was within 20% in 51 of the 59.</p>
+    <p>Then the direct test (<a href="../dream_vs_real/">Part 2</a>). 74 saved agents went back into the simulator and played 8 real episodes each. For every moment of those episodes we compared what the value function said with the reward that really followed. Leaving one run aside, the value function was 0.97 times reality (median) and within 20% for 61 of 72 checkpoints. After 1,000 training episodes the average error was 3%.</p>
+    <p>Two details are worth keeping. When the value function was clearly off, it was more often too cautious (38 checkpoints) than too hopeful (21). And the 5 runs that never learned the task were not fooling themselves: they expected little and got little. Failing is not the same as being deluded.</p>
+
+    <h2>2. One run fooled itself completely, and its imagination was not the problem</h2>
+    <p>One walker run imagined only 5 steps ahead instead of the usual 15. After 600 training episodes its value function said a state was worth 1.8×10¹¹. The real answer was 4.0. On this task no state can be worth more than 200: the reward is at most 2 per step and later rewards count for less.</p>
+    <p>The surprise is where the error sits. We asked the same agent to dream 200 steps ahead and simply add up the rewards its world model predicts, without asking the value function. The answer was 4.3. Its imagination was fine. What broke was the summary of the imagination.</p>
+    <p>We then repeated that run from the start, with the same settings and random seed, next to a twin that imagines 15 steps.</p>
+    <figure>
+      <div class="legend" id="legend-en"></div>
+      <div class="plot" id="fig-en"></div>
+      <figcaption>The value function during the first 50 training episodes of two runs with the same seed, measured in the simulator at 12 checkpoints each. The vertical axis is logarithmic: each gridline is 100 times the one below. Values below 1 are drawn at 1. Full version in <a href="../dream_vs_real/#card6">Part 2</a>.</figcaption>
+    </figure>
+    <p>Both begin far too hopeful: about 60, where reality gives about 5. The 15-step twin comes back to earth and says 84 against a real 60 after 50 episodes. The 5-step run passes the ceiling after 4 episodes and reaches 1.6×10⁷ after 50, while its states stay worth 4 to 7.</p>
+    <p>A likely reason, which we did not test: with 5 imagined steps, about 95% of what the value function learns from is its own previous answer. An error there has almost nothing to correct it.</p>
+
+    <h2>3. Can it tell from the inside? Big lies yes, small errors no</h2>
+    <p>We gave the agent five ways to doubt itself. All of them can be computed without the simulator. Then we asked which ones predict the real error.</p>
+    <ul>
+      <li><b>The big lie is easy to catch, but only by checks that involve the value function.</b> The ceiling check (imagined return above 200 for two training episodes in a row) fires on the runaway run and on none of the other 64 runs. In the repeated run it fires at episode 5. Comparing the value function with the agent’s own 200-step dream also works: the two differ by 1.8×10¹¹ for this run and by at most 54 for every other checkpoint.</li>
+      <li><b>Checks that only look at the world model see nothing.</b> These are how much several dreams disagree, whether a dreamed state survives being drawn as an image and read back, and the model’s own stated uncertainty. They have nothing to report, because the world model is fine.</li>
+      <li><b>Ordinary errors of 10 to 40 percent stay hidden.</b> No signal ranks them usefully. The best rank correlation with the value function’s real error is 0.32, and chance alone gives up to 0.23.</li>
+    </ul>
+
+    <h2>4. What we take from it</h2>
+    <ul>
+      <li><b>The self-deception did not come from imagining the world wrongly.</b> It came from a part that grades itself: the value function is trained mostly on its own output.</li>
+      <li><b>What caught it was not self-doubt.</b> The ceiling of 200 is a fact about the task that comes from outside the agent. The model’s own sense of uncertainty was among the least useful signals we tried.</li>
+      <li><b>The agent can know that it is absurdly wrong. It cannot know that it is 20% wrong.</b></li>
+    </ul>
+    <p>Next to other work on world models: <a href="https://arxiv.org/abs/2604.25416">Biased Dreams</a> (2026) reports that long imagined rollouts in this kind of model are pulled toward regions the model knows well, which made them overestimate reward. A common check, disagreement between several models, picked up local uncertainty but not the error that builds up along the rollout. Our own long rollouts did not come out optimistic: they were 0.94 of reality at the median. <a href="https://arxiv.org/abs/2606.27326">Hansen and Wang</a> (2026) do predict where a much larger world model goes wrong, at the level of images, using signals from inside the model. Two of those signals are close relatives of checks that told us little about scores. Our case is far smaller and looks at scores, but it has complete training histories, failures included.</p>
+    <p>For language models there is a similar split. This is our analogy, not a result. <a href="https://arxiv.org/abs/2510.09033">One study</a> of two open models finds that hallucinations made up from nothing leave a trace in the model’s internal state, while those that follow a wrong but familiar association look like truth from the inside. In both cases, the errors a system can see in itself are the crude ones.</p>
+
+    <h2>Limits</h2>
+    <ul class="small">
+      <li>Dreamer V1 from 2019, a small model, two tasks.</li>
+      <li>One setting ran away, with one seed, run twice. Why 5 steps is fragile was not tested.</li>
+      <li>8 real episodes per checkpoint. Ten pairs of signal and error were tried on 72 points, so even the 0.32 should be read with care.</li>
+      <li>The comparison with language models is an analogy.</li>
+    </ul>
+    <footer>Charts and data: <a href="../imagination_gap/">Part 1</a> and <a href="../dream_vs_real/">Part 2</a>. Code and results: <a href="https://github.com/DDaniel-code/dreamer-pixels">Dreamer from Pixels</a>.</footer>
+  </article>
+
+  <!-- ======================= 中文 ======================= -->
+  <article data-lang="zh">
+    <h2>问题</h2>
+    <p>Dreamer 先从摄像头画面里学出一个关于世界的模型，然后在这个模型里想象很短的一段未来，靠这些想象来改进自己的行为。另有一个网络叫价值函数，它把这几步想象之后的一切总结成一个数：之后还能拿到多少奖励。智能体就按这个数行动。训练过程中，没有任何东西拿这个数去和真实世界核对。</p>
+    <p>所以有两个问题。这样的智能体会不会对自己做得怎么样错得很离谱？如果会，它只靠自己内部有的东西，能不能发现？</p>
+    <p>我们手上正好能做一个小规模的检查。这个项目从零复现了 Dreamer V1（2019），用了两个控制任务：cart-pole swing-up 和 walker walk。我们留下了 65 次训练的日志，其中 45 次还保存了 checkpoint，失败的训练也在内。</p>
+
+    <h2>1. 大多数时候，它没有骗自己</h2>
+    <p>先看日志（<a href="../imagination_gap/">第一部分</a>）。在学会了任务的 59 次训练里，智能体想象的回报是它随后实际拿到的 0.94 倍（中位数），其中 51 次相差在 20% 以内。</p>
+    <p>再看直接的测试（<a href="../dream_vs_real/">第二部分</a>）。我们把 74 个保存下来的智能体放回模拟器，每个真实地玩 8 局。对这些局里的每一个时刻，比较价值函数当时说的数和之后真正拿到的奖励。不算其中一次训练，价值函数是现实的 0.97 倍（中位数），72 个 checkpoint 里有 61 个相差在 20% 以内。训练 1000 轮后，平均误差是 3%。</p>
+    <p>有两个细节值得记住。价值函数明显偏离时，偏保守的（38 个 checkpoint）比偏乐观的（21 个）多。另外，始终没学会任务的 5 次训练并没有骗自己：它们预期很低，拿到的也很低。做不好和自欺不是一回事。</p>
+
+    <h2>2. 有一次训练彻底骗了自己，而问题不在想象</h2>
+    <p>有一次 walker 训练只往前想象 5 步，而不是通常的 15 步。训练 600 轮后，它的价值函数说一个状态值 1.8×10¹¹，真实答案是 4.0。在这个任务里，任何状态都不可能超过 200：每一步的奖励最多是 2，越往后的奖励算得越少。</p>
+    <p>意外的是错误出在哪里。我们让同一个智能体往前想象 200 步，不问价值函数，只把世界模型预测的奖励加起来，得到的是 4.3。它的想象没有问题，坏掉的是对想象的总结。</p>
+    <p>之后我们用同样的设置和随机种子把这次训练从头重跑了一遍，旁边放一个想象 15 步的对照。</p>
+    <figure>
+      <div class="legend" id="legend-zh"></div>
+      <div class="plot" id="fig-zh"></div>
+      <figcaption>两次种子相同的训练在最初 50 轮里的价值函数，各在 12 个 checkpoint 上放进模拟器实测。纵轴是对数坐标：每条横线是下面一条的 100 倍。小于 1 的值画在 1 的位置。完整版见<a href="../dream_vs_real/#card6">第二部分</a>。</figcaption>
+    </figure>
+    <p>两次训练一开始都过于乐观：相信 60 左右，现实只有 5 左右。想象 15 步的那次后来回到了现实附近，50 轮后它说 84，真实是 60。想象 5 步的那次在第 4 轮就越过了上限，50 轮后到了 1.6×10⁷，而它那些状态的真实值一直在 4 到 7 之间。</p>
+    <p>一个可能的原因（我们没有验证）：只想象 5 步时，价值函数学习的目标里大约 95% 是它自己上一次的答案。这里一旦出错，几乎没有东西能把它拉回来。</p>
+
+    <h2>3. 它能从内部看出来吗？大错能，小错不能</h2>
+    <p>我们给了智能体五种怀疑自己的办法，都不需要模拟器就能算。然后看哪一种能预告真实的误差。</p>
+    <ul>
+      <li><b>大错很容易发现，但只有涉及价值函数的检查才行。</b>上限检查（想象回报连续两轮训练超过 200）在失控的那次训练上报警，在其余 64 次训练上都没有报警；在重跑的那次里，它在第 5 轮报警。把价值函数和智能体自己想象 200 步的结果相比也有效：这次训练两者相差 1.8×10¹¹，其他所有 checkpoint 最多相差 54。</li>
+      <li><b>只看世界模型的检查什么也看不到。</b>这类检查包括：几次想象之间差多少，想象出的状态画成画面再读回来还对不对得上，以及模型自己报告的不确定程度。它们没有什么可报告的，因为世界模型没有问题。</li>
+      <li><b>10% 到 40% 的普通误差藏得住。</b>没有哪个信号能把它们排出有用的顺序。和价值函数真实误差的秩相关最高只有 0.32，而纯属偶然也能到 0.23。</li>
+    </ul>
+
+    <h2>4. 我们从中得到什么</h2>
+    <ul>
+      <li><b>这次自欺不是因为把世界想错了。</b>它出在一个给自己打分的部件上：价值函数主要是拿自己的输出来训练自己。</li>
+      <li><b>发现它靠的不是自我怀疑。</b>上限 200 是关于任务的一个事实，来自智能体之外。模型自己报告的不确定程度，是我们试过的信号里最没用的之一。</li>
+      <li><b>智能体能知道自己错得离谱，却不能知道自己错了 20%。</b></li>
+    </ul>
+    <p>和世界模型方面的其他研究放在一起看：<a href="https://arxiv.org/abs/2604.25416">Biased Dreams</a>（2026）报告说，这类模型的长想象会被拉向模型熟悉的区域，结果高估了奖励；常用的检查（看几个模型之间的分歧）能反映局部的不确定，却反映不出沿着想象一路累积的误差。我们自己的长想象并不乐观：中位数是现实的 0.94 倍。<a href="https://arxiv.org/abs/2606.27326">Hansen 和 Wang</a>（2026）在一个大得多的世界模型上，用模型内部的信号做到了预测哪里会出错，不过看的是画面。其中两个信号和我们试过的检查是近亲，而那两个检查对判断分数的误差帮助很小。我们的例子小得多，看的是分数，但有完整的训练过程，包括失败的那些。</p>
+    <p>语言模型那边也有类似的分界。这是我们的类比，不是实验结果。<a href="https://arxiv.org/abs/2510.09033">有一项研究</a>在两个开源模型上发现，凭空编出来的幻觉会在模型内部状态里留下痕迹，而顺着一个错误但熟悉的联想编出来的，从内部看和说真话一样。两种情况下，系统能在自己身上看到的都只是粗糙的错误。</p>
+
+    <h2>局限</h2>
+    <ul class="small">
+      <li>2019 年的 Dreamer V1，模型很小，只有两个任务。</li>
+      <li>失控的只有一种设置、一个随机种子，跑了两次。5 步为什么脆弱没有验证。</li>
+      <li>每个 checkpoint 只玩 8 局真实游戏。在 72 个点上试了 10 种信号和误差的组合，所以连 0.32 也要谨慎看待。</li>
+      <li>和语言模型的比较只是类比。</li>
+    </ul>
+    <footer>图表和数据：<a href="../imagination_gap/">第一部分</a>、<a href="../dream_vs_real/">第二部分</a>。代码和结果：<a href="https://github.com/DDaniel-code/dreamer-pixels">Dreamer from Pixels</a>。</footer>
+  </article>
+</main>
+<div class="tip" id="tip"></div>
+
+<script src="../dream_vs_real/data.js"></script>
+<script>
+(function () {
+"use strict";
+var D = window.DVR_DATA || {}, B = D.bound || 200;
+var RUNS = (D.onset || []).slice().sort(function (a, b) { return a.horizon - b.horizon; });
+var lang = (navigator.language || "en").toLowerCase().indexOf("zh") === 0 ? "zh" : "en";
+var L = {
+  en: { v: "Value function, imagines {h} steps", real: "Really worth, {h}-step run", ceil: "Ceiling 200", x: "Training episodes so far", y: "Worth of a state", ep: "Training episodes so far: {e}" },
+  zh: { v: "价值函数，想象 {h} 步", real: "真实值，{h} 步那次", ceil: "上限 200", x: "已经训练的轮数", y: "一个状态值多少", ep: "已经训练的轮数：{e}" }
+};
+function t(k, v) { var s = L[lang][k]; if (v) Object.keys(v).forEach(function (n) { s = s.split("{" + n + "}").join(v[n]); }); return s; }
+var NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+function h(tag, cls, parent, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+var SUP = { "0": "\u2070", "1": "\u00b9", "2": "\u00b2", "3": "\u00b3", "4": "\u2074", "5": "\u2075", "6": "\u2076", "7": "\u2077", "8": "\u2078", "9": "\u2079" };
+function sup(n) { return String(n).split("").map(function (c) { return SUP[c]; }).join(""); }
+function fmt(v) {
+  var a = Math.abs(v);
+  if (a >= 1e5) { var e = Math.floor(Math.log10(a)); return (v / Math.pow(10, e)).toFixed(1) + "\u00d710" + sup(e); }
+  if (a >= 1000) return Math.round(v).toLocaleString("en-US");
+  if (a >= 100) return v.toFixed(0);
+  if (a >= 10) return v.toFixed(1);
+  return v.toFixed(2);
+}
+var COL = { 5: 1, 15: 3 };
+var tip = document.getElementById("tip");
+function hideTip() { tip.style.display = "none"; }
+
+function renderFigure() {
+  var box = document.getElementById("fig-" + lang), lg = document.getElementById("legend-" + lang);
+  box.textContent = ""; lg.textContent = "";
+  if (RUNS.length < 2) { box.parentNode.style.display = "none"; return; }
+  RUNS.forEach(function (o) { var sp = h("span", "", lg), i = h("i", "key-line", sp); i.style.borderColor = "var(--series-" + COL[o.horizon] + ")"; sp.appendChild(document.createTextNode(t("v", { h: o.horizon }))); });
+  var sp = h("span", "", lg); h("i", "key-dash", sp); sp.appendChild(document.createTextNode(t("real", { h: "5 / 15" }).replace(/[,，].*$/, "")));
+  var HI = 8, EMAX = 50, eps = RUNS[0].checkpoints.map(function (c) { return c.episode; });
+  var W = Math.max(280, box.clientWidth), H = Math.min(380, Math.max(280, W * 0.52));
+  var m = { l: 44, r: 16, t: 26, b: 44 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  var X = function (e) { return m.l + Math.log(e) / Math.log(EMAX) * pw; };
+  var Y = function (v) { return m.t + ph - Math.log10(Math.max(1, v)) / HI * ph; };
+  var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": t("y") }, box);
+  for (var e = 0; e <= HI; e += 2) {
+    var v = Math.pow(10, e);
+    el("line", { x1: m.l, x2: m.l + pw, y1: Y(v), y2: Y(v), class: "grid" }, svg);
+    el("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end", class: "tick" }, svg, e <= 2 ? String(v) : "10" + sup(e));
+  }
+  [1, 2, 5, 10, 20, 50].forEach(function (x) { el("text", { x: X(x), y: m.t + ph + 18, "text-anchor": "middle", class: "tick" }, svg, x); });
+  el("line", { x1: m.l, x2: m.l + pw, y1: m.t + ph, y2: m.t + ph, class: "axis" }, svg);
+  el("text", { x: m.l + pw / 2, y: H - 4, "text-anchor": "middle" }, svg, t("x"));
+  el("text", { x: 0, y: 12, "text-anchor": "start" }, svg, t("y"));
+  el("line", { x1: m.l, x2: m.l + pw, y1: Y(B), y2: Y(B), class: "ref" }, svg);
+  el("text", { x: m.l + pw - 4, y: Y(B) - 6, "text-anchor": "end", class: "lab" }, svg, t("ceil"));
+  function path(cks, k) { return cks.map(function (c, i) { return (i ? "L" : "M") + X(c.episode).toFixed(1) + " " + Y(c[k]).toFixed(1); }).join(""); }
+  RUNS.forEach(function (o) { el("path", { d: path(o.checkpoints, "real_value"), class: "thin" }, svg); });
+  RUNS.slice().reverse().forEach(function (o) {
+    var col = "var(--series-" + COL[o.horizon] + ")";
+    el("path", { d: path(o.checkpoints, "value"), class: "line", stroke: col }, svg);
+    o.checkpoints.forEach(function (c) { el("circle", { cx: X(c.episode), cy: Y(c.value), r: 3, fill: col }, svg); });
+  });
+  var cross = el("line", { y1: m.t, y2: m.t + ph, class: "cross", visibility: "hidden" }, svg);
+  var hit = el("rect", { x: m.l - 8, y: m.t, width: pw + 16, height: ph, fill: "transparent", tabindex: 0, "aria-label": t("y") }, svg), cur = 0;
+  function at(i, evt) {
+    cur = i = Math.max(0, Math.min(eps.length - 1, i));
+    var x = X(eps[i]);
+    cross.setAttribute("x1", x); cross.setAttribute("x2", x); cross.setAttribute("visibility", "visible");
+    if (!evt) { var b = svg.getBoundingClientRect(); evt = { pageX: b.left + window.scrollX + x * b.width / W, pageY: b.top + window.scrollY + m.t * b.height / H }; }
+    tip.textContent = ""; h("div", "t", tip, t("ep", { e: eps[i] }));
+    RUNS.forEach(function (o) {
+      var c = o.checkpoints[i], row = h("div", "r", tip), lab = h("span", "", row), k = h("i", "key-line", lab);
+      k.style.borderColor = "var(--series-" + COL[o.horizon] + ")"; lab.appendChild(document.createTextNode(t("v", { h: o.horizon }))); h("b", "", row, fmt(c.value));
+      var row2 = h("div", "r", tip), lab2 = h("span", "", row2); h("i", "key-dash", lab2); lab2.appendChild(document.createTextNode(t("real", { h: o.horizon }))); h("b", "", row2, fmt(c.real_value));
+    });
+    tip.style.display = "block";
+    var tx = evt.pageX + 14, tw = tip.offsetWidth;
+    if (tx + tw > window.scrollX + document.documentElement.clientWidth - 8) tx = evt.pageX - tw - 14;
+    tip.style.left = Math.max(4, tx) + "px"; tip.style.top = (evt.pageY + 12) + "px";
+  }
+  function hide() { cross.setAttribute("visibility", "hidden"); hideTip(); }
+  hit.addEventListener("pointermove", function (evt) {
+    var b = svg.getBoundingClientRect(), px = (evt.clientX - b.left) * W / b.width, best = 0, bd = 1e9;
+    eps.forEach(function (e2, i) { var d = Math.abs(X(e2) - px); if (d < bd) { bd = d; best = i; } });
+    at(best, evt);
+  });
+  hit.addEventListener("pointerleave", hide);
+  hit.addEventListener("keydown", function (evt) { if (evt.key === "ArrowRight") { at(cur + 1); evt.preventDefault(); } else if (evt.key === "ArrowLeft") { at(cur - 1); evt.preventDefault(); } });
+  hit.addEventListener("blur", hide);
+}
+function setLang(l) {
+  lang = l;
+  document.documentElement.lang = l === "zh" ? "zh-CN" : "en";
+  document.title = (l === "zh" ? "智能体什么时候在骗自己？" : "When does an agent fool itself?") + " - Dreamer from Pixels";
+  document.getElementById("lang-en").setAttribute("aria-pressed", String(l === "en"));
+  document.getElementById("lang-zh").setAttribute("aria-pressed", String(l === "zh"));
+  renderFigure();
+}
+document.getElementById("lang-en").addEventListener("click", function () { setLang("en"); });
+document.getElementById("lang-zh").addEventListener("click", function () { setLang("zh"); });
+var rz; window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(renderFigure, 150); });
+setLang(lang);
+})();
+</script>
+</body>
+</html>
