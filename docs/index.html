@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dreamer from Pixels</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface-1: #ffffff;
+  --text-primary: #191919; --text-secondary: #666666;
+  --border: rgba(11,11,11,0.10);
+  --series-1: #257de0;
+  --wash: rgba(37,125,224,0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --border: rgba(255,255,255,0.10);
+    --series-1: #338ced;
+    --wash: rgba(51,140,237,0.14);
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body.viz-root { background: var(--page); color: var(--text-primary); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 28px 20px 64px; }
+header.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; font-weight: 650; }
+p { margin: 0 0 14px; }
+.lede { color: var(--text-secondary); }
+a { color: var(--series-1); }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-1); flex: none; }
+.seg button { border: 0; background: transparent; color: var(--text-secondary); padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--wash); color: var(--text-primary); font-weight: 600; }
+.cards { display: grid; gap: 12px; margin: 22px 0 6px; }
+a.card { display: block; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; text-decoration: none; color: inherit; }
+a.card:hover, a.card:focus-visible { border-color: var(--series-1); outline: none; }
+.card .kicker { color: var(--text-secondary); font-size: 13px; }
+.card .name { font-size: 18px; font-weight: 650; color: var(--series-1); margin: 2px 0 4px; }
+.card .what { color: var(--text-secondary); font-size: 14.5px; line-height: 1.55; }
+footer { color: var(--text-secondary); font-size: 13px; margin-top: 34px; border-top: 1px solid var(--border); padding-top: 14px; }
+[data-lang] { display: none; }
+html[lang="en"] [data-lang="en"], html[lang="zh-CN"] [data-lang="zh"] { display: block; }
+html[lang="en"] span[data-lang="en"], html[lang="zh-CN"] span[data-lang="zh"] { display: inline; }
+</style>
+</head>
+<body class="viz-root">
+<main>
+  <header class="top">
+    <div>
+      <h1>Dreamer from Pixels</h1>
+      <p class="lede">
+        <span data-lang="en">A from-scratch reproduction of Dreamer V1 (2019), an agent that learns from camera frames by imagining inside its own model of the world. These pages ask one question about it: when can the agent trust its own estimate of how well it is doing?</span>
+        <span data-lang="zh">从零复现 Dreamer V1（2019）。这个智能体只看相机画面，在自己学到的世界模型里靠想象来学习。这几页围绕一个问题：它对自己表现的估计，什么时候可信？</span>
+      </p>
+    </div>
+    <div class="seg" role="group" aria-label="Language">
+      <button id="lang-en" aria-pressed="true">EN</button>
+      <button id="lang-zh" aria-pressed="false">中文</button>
+    </div>
+  </header>
+
+  <section class="cards">
+    <a class="card" href="writeup/">
+      <div class="kicker"><span data-lang="en">Start here · short write-up</span><span data-lang="zh">从这里开始 · 短文</span></div>
+      <div class="name"><span data-lang="en">When does an agent fool itself?</span><span data-lang="zh">智能体什么时候在骗自己？</span></div>
+      <div class="what">
+        <span data-lang="en">What both parts found, in about five minutes of reading, with one chart.</span>
+        <span data-lang="zh">两部分的结论，五分钟左右读完，配一张图。</span>
+      </div>
+    </a>
+    <a class="card" href="imagination_gap/">
+      <div class="kicker"><span data-lang="en">Part 1 · interactive charts</span><span data-lang="zh">第一部分 · 可交互图表</span></div>
+      <div class="name"><span data-lang="en">Belief during training</span><span data-lang="zh">训练中的估计</span></div>
+      <div class="what">
+        <span data-lang="en">From the training logs of 65 runs: what the agent expected to earn, next to what it then earned.</span>
+        <span data-lang="zh">来自 65 次训练的日志：智能体预期能拿到的回报，和它随后实际拿到的回报。</span>
+      </div>
+    </a>
+    <a class="card" href="dream_vs_real/">
+      <div class="kicker"><span data-lang="en">Part 2 · interactive charts</span><span data-lang="zh">第二部分 · 可交互图表</span></div>
+      <div class="name"><span data-lang="en">Dream against reality</span><span data-lang="zh">想象对现实</span></div>
+      <div class="what">
+        <span data-lang="en">74 saved checkpoints put back in the simulator: the agent's estimate, its long imagined rollout and the real outcome on one scale, plus the first 50 episodes of the run whose estimate ran away.</span>
+        <span data-lang="zh">把 74 个保存的 checkpoint 放回模拟器：智能体的估计、它的长想象和真实结果放在同一把尺子上，另有估计失控的那次训练最初 50 轮的过程。</span>
+      </div>
+    </a>
+  </section>
+
+  <footer>
+    <span data-lang="en">Code, training results and the reproduction itself: <a href="https://github.com/DDaniel-code/dreamer-pixels">github.com/DDaniel-code/dreamer-pixels</a>.</span>
+    <span data-lang="zh">代码、训练结果和复现本身：<a href="https://github.com/DDaniel-code/dreamer-pixels">github.com/DDaniel-code/dreamer-pixels</a>。</span>
+  </footer>
+</main>
+<script>
+(function () {
+  "use strict";
+  function setLang(l) {
+    document.documentElement.lang = l === "zh" ? "zh-CN" : "en";
+    document.getElementById("lang-en").setAttribute("aria-pressed", String(l === "en"));
+    document.getElementById("lang-zh").setAttribute("aria-pressed", String(l === "zh"));
+  }
+  document.getElementById("lang-en").addEventListener("click", function () { setLang("en"); });
+  document.getElementById("lang-zh").addEventListener("click", function () { setLang("zh"); });
+  setLang((navigator.language || "en").toLowerCase().indexOf("zh") === 0 ? "zh" : "en");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+{
+ "checkpoint": "delta_aug_s2_ep300.pt",
+ "agent_episodes": 300,
+ "aug": true,
+ "horizon": 15,
+ "start_states": 2500,
+ "noise_seeds": 3,
+ "episodes_used": [
+  0,
+  46,
+  91,
+  137,
+  182,
+  228,
+  273,
+  319
+ ],
+ "raw_mean_abs": 16.146766662597656,
+ "raw_mean_mean": -16.146766662597656,
+ "det_action_mean": -0.9999053676923116,
+ "det_action_abs": 0.9999053676923116,
+ "frac_det_action_beyond_0p99": 1.0,
+ "policy_std": 0.01815906787912051,
+ "factor_median": 1.0648774756797745e-06,
+ "factor_mean": 1.5541134340916567e-06,
+ "factor_det_median": 1.0638362558286947e-06,
+ "grad_action_abs": 0.3259492516517639,
+ "grad_raw_mean_abs": 6.259048556482109e-07,
+ "outward_fraction": 0.5251555641492208,
+ "outward_mean": 0.04536340137322744,
+ "actor_param_grad_norm": 6.667047273367643e-06,
+ "actor_param_grad_abs_median": 2.7509441391515566e-09,
+ "frac_params_grad_below_adam_eps": 1.0,
+ "adam_step_over_lr_median": 1.8026010366156697e-05,
+ "adam_step_over_lr_mean": 2.7075257094111294e-05,
+ "saved_grad_rms": 8.98280632100068e-08,
+ "imag_return_sum": {
+  "actor": 110.80602264404297,
+  "minus1": 110.86553700764973,
+  "zero": 111.03160095214844,
+  "plus1": 114.76020050048828,
+  "uniform": 111.34505462646484
+ },
+ "imag_reward_mean": {
+  "actor": 0.13342774411042532,
+  "minus1": 0.13295489052931467,
+  "zero": 0.15280823409557343,
+  "plus1": 0.17602764070034027,
+  "uniform": 0.15266048411528269
+ }
+}

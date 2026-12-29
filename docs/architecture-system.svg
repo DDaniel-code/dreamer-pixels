@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 656" width="1280" height="656" font-family="'Inter Tight','Helvetica Neue',Helvetica,Arial,'PingFang SC','Microsoft YaHei',sans-serif" role="img" aria-labelledby="t d">
+<title id="t">Dreamer from Pixels: system architecture</title><desc id="d">The experiment system: from a queued job to a published table, with every run kept so it can be probed later.</desc>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="8.5" markerHeight="8.5" orient="auto"><path d="M1 1.4L9 5L1 8.6z" fill="#34454e"/></marker><marker id="aw" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="8.5" markerHeight="8.5" orient="auto"><path d="M1 1.4L9 5L1 8.6z" fill="#c9541f"/></marker></defs>
+<rect x="0.5" y="0.5" width="1279" height="655" rx="16" fill="#eef2f4" stroke="#cfd9dd"/>
+<text x="36" y="48" font-size="12.5" font-weight="600" letter-spacing="2.2" fill="#c9541f">SYSTEM ARCHITECTURE</text>
+<text x="36" y="82" font-size="30" font-weight="700" letter-spacing="-0.6" fill="#10171b">Dreamer from Pixels</text>
+<text x="344.745" y="82" font-size="15.5" fill="#5b6b73">The experiment system: from a queued job to a published table, with every run kept so it can be probed later.</text>
+<line x1="36" y1="96" x2="1244" y2="96" stroke="#10171b" stroke-width="1.4"/>
+<rect x="36.0" y="120" width="264.5" height="438.0" rx="10" fill="#f8fafb" stroke="#cfd9dd"/>
+<text x="50.0" y="149" font-size="12.5" letter-spacing="1.6"><tspan font-family="ui-monospace,'SF Mono',Menlo,Consolas,monospace" font-weight="600" fill="#c9541f">01</tspan><tspan dx="9" font-weight="700" fill="#10171b">LAUNCH</tspan></text>
+<line x1="50.0" y1="161" x2="286.5" y2="161" stroke="#cfd9dd"/>
+<rect x="350.5" y="120" width="264.5" height="438.0" rx="10" fill="#f8fafb" stroke="#cfd9dd"/>
+<text x="364.5" y="149" font-size="12.5" letter-spacing="1.6"><tspan font-family="ui-monospace,'SF Mono',Menlo,Consolas,monospace" font-weight="600" fill="#c9541f">02</tspan><tspan dx="9" font-weight="700" fill="#10171b">TRAIN</tspan></text>
+<line x1="364.5" y1="161" x2="601.0" y2="161" stroke="#cfd9dd"/>
+<rect x="665.0" y="120" width="264.5" height="438.0" rx="10" fill="#f8fafb" stroke="#cfd9dd"/>
+<text x="679.0" y="149" font-size="12.5" letter-spacing="1.6"><tspan font-family="ui-monospace,'SF Mono',Menlo,Consolas,monospace" font-weight="600" fill="#c9541f">03</tspan><tspan dx="9" font-weight="700" fill="#10171b">ANALYSE</tspan></text>
+<line x1="679.0" y1="161" x2="915.5" y2="161" stroke="#cfd9dd"/>
+<rect x="979.5" y="120" width="264.5" height="438.0" rx="10" fill="#f8fafb" stroke="#cfd9dd"/>
+<text x="993.5" y="149" font-size="12.5" letter-spacing="1.6"><tspan font-family="ui-monospace,'SF Mono',Menlo,Consolas,monospace" font-weight="600" fill="#c9541f">04</tspan><tspan dx="9" font-weight="700" fill="#10171b">PUBLISH</tspan></text>
+<line x1="993.5" y1="161" x2="1230.0" y2="161" stroke="#cfd9dd"/>
+<path d="M286.5 312.0 L318.5 312.0 Q325.5 312.0 325.5 319.0 L325.5 357.0 Q325.5 364.0 332.5 364.0 L364.5 364.0" fill="none" stroke="#34454e" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M286.5 421.5 L318.5 421.5 Q325.5 421.5 325.5 414.5 L325.5 371.0 Q325.5 364.0 332.5 364.0 L364.5 364.0" fill="none" stroke="#34454e" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M448.8 303.0 L448.8 283.0" fill="none" stroke="#34454e" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M516.8 283.0 L516.8 303.0" fill="none" stroke="#34454e" stroke-width="1.6" stroke-dasharray="6 5" stroke-linejoin="round" marker-end="url(#ar)"/>
+<rect x="525.2" y="283.0" width="55.1" height="20" rx="10" fill="#f8fafb"/>
+<text x="552.8" y="297.3" font-size="12.5" font-weight="500" text-anchor="middle" fill="#34454e">resume</text>
+<path d="M482.8 425.0 L482.8 445.0" fill="none" stroke="#34454e" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M601.0 231.5 L633.0 231.5 Q634.0 231.5 634.0 230.5 L634.0 230.5 Q634.0 229.5 635.0 229.5 L679.0 229.5" fill="none" stroke="#34454e" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M601.0 494.5 L646.0 494.5 L679.0 494.5" fill="none" stroke="#34454e" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M797.2 279.0 L797.2 445.0" fill="none" stroke="#34454e" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M915.5 494.5 L947.5 494.5 Q954.5 494.5 954.5 487.5 L954.5 236.5 Q954.5 229.5 961.5 229.5 L993.5 229.5" fill="none" stroke="#34454e" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ar)"/>
+<path d="M915.5 494.5 L954.5 494.5 L993.5 494.5" fill="none" stroke="#34454e" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ar)"/>
+<rect x="50.0" y="262.5" width="236.5" height="99.0" rx="7" fill="#ffffff" stroke="#aebcc3" stroke-width="1.2"/>
+<rect x="59.0" y="273.5" width="3.5" height="77.0" rx="1.75" fill="#4d6672"/>
+<text x="73.0" y="297.5" font-size="19" font-weight="650" letter-spacing="-0.2" fill="#10171b">Slurm staged jobs</text>
+<text x="73.0" y="321.5" font-size="14.5" fill="#5b6b73">one A40, stages of 300 / 600 /</text>
+<text x="73.0" y="340.5" font-size="14.5" fill="#5b6b73">1000 episodes</text>
+<rect x="50.0" y="381.5" width="236.5" height="80.0" rx="7" fill="#ffffff" stroke="#aebcc3" stroke-width="1.2"/>
+<rect x="59.0" y="392.5" width="3.5" height="58.0" rx="1.75" fill="#4d6672"/>
+<text x="73.0" y="416.5" font-size="19" font-weight="650" letter-spacing="-0.2" fill="#10171b">AWS runs</text>
+<text x="73.0" y="440.5" font-size="14.5" fill="#5b6b73">g5.xlarge (A10G), same script</text>
+<rect x="364.5" y="180.0" width="236.5" height="103.0" rx="7" fill="#e3eaed" stroke="#9fb0b8" stroke-width="1.2"/>
+<rect x="373.5" y="191.0" width="3.5" height="81.0" rx="1.75" fill="#7d929c"/>
+<text x="387.5" y="215.0" font-size="19" font-weight="650" letter-spacing="-0.2" fill="#10171b">Checkpoints +</text>
+<text x="387.5" y="238.0" font-size="19" font-weight="650" letter-spacing="-0.2" fill="#10171b">episodes</text>
+<text x="387.5" y="262.0" font-size="14.5" fill="#5b6b73">kept at every stage</text>
+<rect x="364.5" y="303.0" width="236.5" height="122.0" rx="7" fill="#f8fafb" stroke="#8fa1aa" stroke-width="1.2" stroke-dasharray="5 4"/>
+<rect x="373.5" y="314.0" width="3.5" height="100.0" rx="1.75" fill="#aebcc3"/>
+<text x="387.5" y="338.0" font-size="19" font-weight="650" letter-spacing="-0.2" fill="#3b4a52">Dreamer training</text>
+<text x="387.5" y="361.0" font-size="19" font-weight="650" letter-spacing="-0.2" fill="#3b4a52">script</text>
+<text x="387.5" y="385.0" font-size="14.5" fill="#5b6b73">the team&#x27;s PyTorch code,</text>
+<text x="387.5" y="404.0" font-size="14.5" fill="#5b6b73">private repository</text>
+<rect x="364.5" y="445.0" width="236.5" height="99.0" rx="7" fill="#e3eaed" stroke="#9fb0b8" stroke-width="1.2"/>
+<rect x="373.5" y="456.0" width="3.5" height="77.0" rx="1.75" fill="#7d929c"/>
+<text x="387.5" y="480.0" font-size="19" font-weight="650" letter-spacing="-0.2" fill="#10171b">Run logs</text>
+<text x="387.5" y="504.0" font-size="14.5" fill="#5b6b73">config, returns CSV, evaluation</text>
+<text x="387.5" y="523.0" font-size="14.5" fill="#5b6b73">JSON</text>
+<rect x="679.0" y="180.0" width="236.5" height="99.0" rx="7" fill="#ffffff" stroke="#aebcc3" stroke-width="1.2"/>
+<rect x="688.0" y="191.0" width="3.5" height="77.0" rx="1.75" fill="#4d6672"/>
+<text x="702.0" y="215.0" font-size="19" font-weight="650" letter-spacing="-0.2" fill="#10171b">Checkpoint probes</text>
+<text x="702.0" y="239.0" font-size="14.5" fill="#5b6b73">open-loop, actor gradient,</text>
+<text x="702.0" y="258.0" font-size="14.5" fill="#5b6b73">dream vs real</text>
+<rect x="679.0" y="445.0" width="236.5" height="99.0" rx="7" fill="#10171b" stroke="#10171b" stroke-width="1.2"/>
+<rect x="688.0" y="456.0" width="3.5" height="77.0" rx="1.75" fill="#c9541f"/>
+<text x="702.0" y="480.0" font-size="19" font-weight="650" letter-spacing="-0.2" fill="#ffffff">Table + figure builders</text>
+<text x="702.0" y="504.0" font-size="14.5" fill="#b7c5cb">8 scripts, NumPy and</text>
+<text x="702.0" y="523.0" font-size="14.5" fill="#b7c5cb">Matplotlib</text>
+<rect x="993.5" y="180.0" width="236.5" height="99.0" rx="7" fill="#fff6f0" stroke="#e2a988" stroke-width="1.2"/>
+<rect x="1002.5" y="191.0" width="3.5" height="77.0" rx="1.75" fill="#c9541f"/>
+<text x="1016.5" y="215.0" font-size="19" font-weight="650" letter-spacing="-0.2" fill="#10171b">Results folders</text>
+<text x="1016.5" y="239.0" font-size="14.5" fill="#7a5a49">8 experiments: README,</text>
+<text x="1016.5" y="258.0" font-size="14.5" fill="#7a5a49">CSV, figures</text>
+<rect x="993.5" y="445.0" width="236.5" height="99.0" rx="7" fill="#fff6f0" stroke="#e2a988" stroke-width="1.2"/>
+<rect x="1002.5" y="456.0" width="3.5" height="77.0" rx="1.75" fill="#c9541f"/>
+<text x="1016.5" y="480.0" font-size="19" font-weight="650" letter-spacing="-0.2" fill="#10171b">Interactive pages</text>
+<text x="1016.5" y="504.0" font-size="14.5" fill="#7a5a49">imagination gap, dream vs</text>
+<text x="1016.5" y="523.0" font-size="14.5" fill="#7a5a49">real, write-up</text>
+<line x1="36" y1="576" x2="1244" y2="576" stroke="#cfd9dd"/>
+<text x="36" y="612" font-size="15"><tspan font-family="ui-monospace,'SF Mono',Menlo,Consolas,monospace" font-size="19" font-weight="600" fill="#10171b">63</tspan><tspan dx="8" fill="#5b6b73">training runs, 12 resumed</tspan></text>
+<text x="276.2847999999999" y="612" font-size="15"><tspan font-family="ui-monospace,'SF Mono',Menlo,Consolas,monospace" font-size="19" font-weight="600" fill="#10171b">74</tspan><tspan dx="8" fill="#5b6b73">checkpoints × 8 real episodes</tspan></text>
+<text x="546.2695999999999" y="612" font-size="15"><tspan font-family="ui-monospace,'SF Mono',Menlo,Consolas,monospace" font-size="19" font-weight="600" fill="#10171b">5 h 38 min</tspan><tspan dx="8" fill="#5b6b73">per 1M-step run on an A40</tspan></text>
+<text x="1109.1" y="611" font-size="13.5" fill="#5b6b73">outside this repository</text>
+<rect x="1073.1" y="598" width="26" height="17" rx="4" fill="#f8fafb" stroke="#8fa1aa" stroke-width="1.2" stroke-dasharray="5 4"/>
+</svg>

@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When does the agent fool itself? - Dreamer from Pixels</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface-1: #ffffff;
+  --text-primary: #191919; --text-secondary: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894;
+  --wash: rgba(37,125,224,0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888;
+    --wash: rgba(51,140,237,0.14);
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body.viz-root {
+  background: var(--page); color: var(--text-primary);
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 960px; margin: 0 auto; padding: 28px 20px 64px; }
+header.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; font-weight: 650; }
+h2 { font-size: 19px; margin: 0 0 4px; font-weight: 650; }
+p { margin: 0 0 10px; }
+.lede { color: var(--text-secondary); max-width: 720px; }
+.sub { color: var(--text-secondary); font-size: 14px; margin-bottom: 12px; max-width: 760px; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-top: 20px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 20px; }
+.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.tile .label { color: var(--text-secondary); font-size: 13px; }
+.tile .value { font-size: 30px; font-weight: 650; line-height: 1.2; margin-top: 2px; }
+.tile .note { color: var(--text-secondary); font-size: 12.5px; margin-top: 2px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-1); flex: none; }
+.seg button { border: 0; background: transparent; color: var(--text-secondary); padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--wash); color: var(--text-primary); font-weight: 600; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 6px; }
+.chip { border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--wash); border-color: var(--series-1); font-weight: 600; }
+select { font: inherit; font-size: 13px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); max-width: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--text-secondary); margin: 6px 0 2px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.key-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.key-line { width: 18px; height: 0; border-top: 2px solid; display: inline-block; }
+.key-dash { width: 18px; height: 0; border-top: 1.5px dashed var(--text-secondary); display: inline-block; }
+.plot { position: relative; width: 100%; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--text-secondary); }
+svg .tick { font-variant-numeric: tabular-nums; }
+svg .lab { fill: var(--text-primary); font-size: 12.5px; }
+.grid { stroke: var(--grid); stroke-width: 1; }
+.axis { stroke: var(--axis); stroke-width: 1; }
+.ref { stroke: var(--text-secondary); stroke-width: 1.5; stroke-dasharray: 6 4; fill: none; }
+.s1 { stroke: var(--series-1); } .s2 { stroke: var(--series-2); } .s3 { stroke: var(--series-3); }
+.f1 { fill: var(--series-1); } .f2 { fill: var(--series-2); } .f3 { fill: var(--series-3); }
+.line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.dot { stroke: var(--surface-1); stroke-width: 2; cursor: pointer; }
+.dot.sel { stroke: var(--text-primary); }
+.cross { stroke: var(--axis); stroke-width: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); min-width: 150px; z-index: 5; display: none; }
+.tip .t { color: var(--text-secondary); margin-bottom: 4px; }
+.tip .r { display: flex; justify-content: space-between; gap: 14px; align-items: center; }
+.tip .r b { font-weight: 650; font-variant-numeric: tabular-nums; }
+.tip .r span { color: var(--text-secondary); display: inline-flex; align-items: center; gap: 6px; }
+.story { border-left: 3px solid var(--series-1); padding: 2px 0 2px 12px; margin: 8px 0 4px; max-width: 760px; }
+details { margin-top: 12px; font-size: 13px; }
+summary { cursor: pointer; color: var(--text-secondary); }
+.scroll { max-height: 300px; overflow: auto; margin-top: 8px; border: 1px solid var(--border); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+th, td { text-align: right; padding: 5px 10px; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; white-space: nowrap; }
+th:first-child, td:first-child, th.l, td.l { text-align: left; }
+th { position: sticky; top: 0; background: var(--surface-1); color: var(--text-secondary); font-weight: 600; }
+.sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px 28px; margin: 12px 0; }
+.sliders label { display: block; font-size: 13px; color: var(--text-secondary); }
+.sliders output { color: var(--text-primary); font-weight: 650; }
+input[type=range] { width: 100%; accent-color: var(--series-1); }
+.badge { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 12px; border: 1px solid var(--border); color: var(--text-primary); }
+ul.plain { margin: 6px 0 0; padding-left: 20px; }
+ul.plain li { margin-bottom: 6px; }
+footer { color: var(--text-secondary); font-size: 13px; margin-top: 28px; }
+a { color: var(--series-1); }
+</style>
+</head>
+<body class="viz-root">
+<main>
+  <header class="top">
+    <div>
+      <h1 data-i18n="title"></h1>
+      <p class="lede" data-i18n="lede"></p>
+    </div>
+    <div class="seg" role="group" aria-label="Language">
+      <button id="lang-en" aria-pressed="true">EN</button>
+      <button id="lang-zh" aria-pressed="false">中文</button>
+    </div>
+  </header>
+
+  <section class="tiles" id="tiles"></section>
+
+  <section class="card">
+    <h2 data-i18n="s1_title"></h2>
+    <p class="sub" data-i18n="s1_sub"></p>
+    <div class="legend" id="legend1"></div>
+    <div class="plot" id="scatter"></div>
+    <details><summary data-i18n="table_all"></summary><div class="scroll" id="table1"></div></details>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="s2_title"></h2>
+    <p class="sub" data-i18n="s2_sub"></p>
+    <div class="controls" id="stories"></div>
+    <div class="controls">
+      <select id="runsel" aria-label="Run"></select>
+      <div class="seg" role="group" aria-label="Scale">
+        <button id="sc-lin" aria-pressed="true" data-i18n="linear"></button>
+        <button id="sc-log" aria-pressed="false" data-i18n="log"></button>
+      </div>
+    </div>
+    <p class="story" id="storytext"></p>
+    <div class="legend" id="legend2"></div>
+    <div class="plot" id="series"></div>
+    <details><summary data-i18n="table_run"></summary><div class="scroll" id="table2"></div></details>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="s3_title"></h2>
+    <p class="sub" data-i18n="s3_sub"></p>
+    <div class="sliders">
+      <label><span data-i18n="sl_factor"></span> <output id="o-factor"></output>
+        <input type="range" id="factor" min="1" max="5" step="0.1" value="1"></label>
+      <label><span data-i18n="sl_streak"></span> <output id="o-streak"></output>
+        <input type="range" id="streak" min="1" max="20" step="1" value="1"></label>
+    </div>
+    <div class="tiles" id="alarmtiles" style="margin-top:4px"></div>
+    <div class="scroll" id="table3" style="max-height:none"></div>
+    <p class="sub" style="margin-top:10px" data-i18n="s3_note"></p>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="s4_title"></h2>
+    <ul class="plain" id="method"></ul>
+  </section>
+
+  <footer data-i18n-html="footer"></footer>
+</main>
+<div class="tip" id="tip"></div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+"use strict";
+var D = window.GAP_DATA, B = D.bound, RUNS = D.runs, SER = D.series;
+var byName = {}; RUNS.forEach(function (r) { byName[r.run] = r; });
+var lang = (navigator.language || "en").toLowerCase().indexOf("zh") === 0 ? "zh" : "en";
+var selected = "delta_walker_s0", scaleMode = "auto";
+
+var T = {
+en: {
+  title: "When does the agent fool itself?",
+  lede: "Dreamer learns almost entirely inside its own imagination. So at every moment it carries a belief about how much reward lies ahead. This page puts that belief next to what the agent then earned in the simulator, for every training run of our reproduction that has a value function.",
+  t_runs: "Runs compared", t_runs_n: "all runs with a value function; no new training",
+  t_ratio: "Imagined \u00f7 real, typical", t_ratio_n: "median over the {n} runs that learn, at the end of training",
+  t_close: "Within 20% of reality", t_close_n: "of the {n} runs that learn",
+  t_over: "Runs that passed the ceiling", t_over_n: "the imagined value went above 200, which no real state can be worth; only 1 of them failed",
+  s1_title: "At the end of each run: belief against reality",
+  s1_sub: "One dot per run, averaged over its last 50 episodes. On the dashed diagonal the agent expects exactly what it gets. Above it the agent is optimistic, below it pessimistic. Click a dot to open the run below.",
+  x1: "What it earned (evaluation return, on the value scale)", y1: "What it imagined",
+  diag: "imagined = real", ceil: "Ceiling 200",
+  reg_learning: "Learning", reg_not_learning: "Not learning", reg_runaway: "Runaway",
+  off: "off the chart: imagined {v}, earned {r}",
+  table_all: "Show all runs as a table", table_run: "Show this run as a table",
+  s2_title: "One run, from the first episode to the last",
+  s2_sub: "Both lines are on the same scale. The dashed line is the ceiling: a state cannot be worth more than 200.",
+  linear: "Linear", log: "Log",
+  l_imag: "Imagined (mean over one training batch)", l_real: "Earned (evaluation episode \u00f7 5)",
+  st_agree: "Agrees", st_early: "Optimistic early", st_spike: "A spike that heals", st_runaway: "Runaway", st_stuck: "Stuck, but honest",
+  tx_agree: "cartpole-swingup, default settings. Belief and reality rise together. At the end the agent imagines 153 and earns 164 on this scale: 7% pessimistic.",
+  tx_early: "walker-walk, 15 imagined steps. In episodes 21 to 60 the agent imagines about 1.6 times what it earns. The gap closes as it learns and ends at 1.05.",
+  tx_spike: "walker-walk, 15 imagined steps. At episode 26 the belief jumps to 829, four times the ceiling. One episode later it is 162, then 15. The run ends at 970 of 1000. A warning that fires on the first crossing would have stopped a healthy run.",
+  tx_runaway: "walker-walk, 5 imagined steps. The belief passes the ceiling at episode 2 and never returns; it reaches 1.9\u00d710\u00b9\u00b9. The agent earns 22 of 1000, less than a random policy. Use the log scale: on a linear axis the real line is invisible.",
+  tx_stuck: "cartpole-swingup with image augmentation. The agent never learns (75 of 1000), but it does not fool itself: it imagines 9 and earns 15 on this scale. This failure cannot be seen in the belief at all.",
+  tx_other: "{setting}, {task}. At the end: imagined {i}, earned {r} on this scale (ratio {q}).",
+  x2: "Training episode", tip_ep: "Episode {e}", tip_ratio: "ratio",
+  s3_title: "Could the agent raise its own alarm?",
+  s3_sub: "The simplest warning needs no simulator: \u201cmy belief is above what is physically possible\u201d. Tune how far above and for how long, and see which runs it would have flagged.",
+  sl_factor: "Belief above the ceiling by a factor of", sl_streak: "for this many episodes in a row:",
+  a_flag: "Runs flagged", a_flag_n: "of {n}",
+  a_true: "Failing run caught", a_true_y: "at episode {e} of {n}", a_true_no: "missed",
+  a_false: "Healthy runs flagged", a_false_n: "false alarms",
+  h_run: "Run", h_setting: "Setting", h_first: "Alarm at episode", h_max: "Largest belief", h_end: "Evaluation at the end", h_verdict: "Verdict",
+  yes: "Yes", no: "No",
+  v_true: "real failure", v_false: "false alarm", none: "No run is flagged with this rule.",
+  s3_note: "With the plain rule (factor 1, one episode) the warning catches the failing run at episode 2, and also flags four runs that are healthy. Two of them are walker-walk runs that score near the maximum: their true value is about 190, so close to the ceiling that noise carries the belief over it. The other two are single-episode spikes (829 at episode 26, and 231 at episode 447 of another run). Asking for two episodes in a row removes all four false alarms and still fires at episode 3 on the failing run. Raising the factor alone does not: it must reach 4.2 before the spike at episode 26 stops firing. One failing run is one example, not a test of the rule.",
+  s4_title: "How to read these numbers, and what they cannot show",
+  m1: "The imagined value is the mean \u03bb-return over one training batch, logged once per episode. It is discounted (\u03b3 = 0.99) and counted per agent step. A step is worth at most 2, so the ceiling is 2 \u00f7 (1 \u2212 0.99) = 200.",
+  m2: "The earned value is an evaluation episode\u2019s return divided by 5. That is what a state would be worth if reward came at an even rate. It is a ruler, not an exact measurement: differences of 10 to 20% mean little, a factor of two does.",
+  m3: "The batch holds states from older policies, and evaluation uses no exploration noise. Both push the comparison by a few percent.",
+  m4: "65 runs are shown. 12 of them resume a stuck run at episode 300 and share their first 300 episodes with it; the alarm test counts those episodes once. The 10 runs without a value function are left out, because their logged number is a different quantity.",
+  m5: "A run is \u201cnot learning\u201d when its evaluation return at the end is below 120 on cartpole-swingup, and \u201crunaway\u201d when its belief at the end is above twice the ceiling.",
+  m6: "Two kinds of failure appear. In one the belief is wrong and the belief itself shows it. In the other the belief is roughly right and the agent still does not learn. A warning built on the belief can only see the first kind.",
+  m7: "This page uses training logs only. The direct test, with the saved checkpoints played in the simulator, is Part 2 (link at the bottom).",
+  footer: "Data: <code>results/*/runs/*/dreamer_returns.csv</code>. Built by <code>scripts/imagination_gap.py</code>. Part of <a href=\"https://github.com/DDaniel-code/dreamer-pixels\">Dreamer from Pixels</a>. Next: <a href=\"../dream_vs_real/\">Part 2, dream against reality</a>. Short write-up: <a href=\"../writeup/\">When does an agent fool itself?</a>",
+  c_imag: "Imagined", c_real: "Earned", c_ratio: "Ratio", c_eval: "Evaluation return", c_over: "Episodes above 200", c_regime: "State"
+},
+zh: {
+  title: "\u667a\u80fd\u4f53\u4ec0\u4e48\u65f6\u5019\u5728\u9a97\u81ea\u5df1\uff1f",
+  lede: "Dreamer \u51e0\u4e4e\u5b8c\u5168\u5728\u81ea\u5df1\u7684\u60f3\u8c61\u91cc\u5b66\u4e60\uff0c\u6240\u4ee5\u5b83\u65f6\u523b\u90fd\u6709\u4e00\u4e2a\u201c\u63a5\u4e0b\u6765\u80fd\u62ff\u591a\u5c11\u5206\u201d\u7684\u4f30\u8ba1\u3002\u8fd9\u4e2a\u9875\u9762\u628a\u8fd9\u4e2a\u4f30\u8ba1\u548c\u5b83\u5728\u6a21\u62df\u5668\u91cc\u771f\u6b63\u62ff\u5230\u7684\u5206\u6570\u653e\u5728\u4e00\u8d77\uff0c\u8986\u76d6\u6211\u4eec\u590d\u73b0\u9879\u76ee\u91cc\u6240\u6709\u5e26\u4ef7\u503c\u51fd\u6570\u7684\u8bad\u7ec3\u3002",
+  t_runs: "\u5bf9\u6bd4\u7684\u8bad\u7ec3\u6b21\u6570", t_runs_n: "\u6240\u6709\u5e26\u4ef7\u503c\u51fd\u6570\u7684\u8bad\u7ec3\uff1b\u6ca1\u6709\u65b0\u8bad\u7ec3",
+  t_ratio: "\u60f3\u8c61 \u00f7 \u73b0\u5b9e\uff0c\u5178\u578b\u503c", t_ratio_n: "{n} \u6b21\u6b63\u5e38\u5b66\u4e60\u7684\u8bad\u7ec3\uff0c\u8bad\u7ec3\u672b\u5c3e\u7684\u4e2d\u4f4d\u6570",
+  t_close: "\u4e0e\u73b0\u5b9e\u76f8\u5dee 20% \u4ee5\u5185", t_close_n: "\u5728 {n} \u6b21\u6b63\u5e38\u5b66\u4e60\u7684\u8bad\u7ec3\u4e2d",
+  t_over: "\u8d85\u8fc7\u4e0a\u9650\u7684\u8bad\u7ec3", t_over_n: "\u60f3\u8c61\u503c\u8d85\u8fc7\u4e86 200\uff0c\u800c\u771f\u5b9e\u72b6\u6001\u4e0d\u53ef\u80fd\u503c\u8fd9\u4e48\u591a\uff1b\u5176\u4e2d\u53ea\u6709 1 \u6b21\u771f\u7684\u5931\u8d25",
+  s1_title: "\u6bcf\u6b21\u8bad\u7ec3\u7ed3\u675f\u65f6\uff1a\u4f30\u8ba1\u4e0e\u73b0\u5b9e",
+  s1_sub: "\u6bcf\u4e2a\u70b9\u662f\u4e00\u6b21\u8bad\u7ec3\uff0c\u53d6\u6700\u540e 50 \u8f6e\u7684\u5e73\u5747\u3002\u843d\u5728\u865a\u7ebf\u5bf9\u89d2\u7ebf\u4e0a\uff0c\u8bf4\u660e\u60f3\u8c61\u548c\u73b0\u5b9e\u4e00\u81f4\uff1b\u5728\u4e0a\u65b9\u662f\u4e50\u89c2\uff0c\u5728\u4e0b\u65b9\u662f\u60b2\u89c2\u3002\u70b9\u51fb\u4e00\u4e2a\u70b9\uff0c\u53ef\u4ee5\u5728\u4e0b\u9762\u67e5\u770b\u8fd9\u6b21\u8bad\u7ec3\u3002",
+  x1: "\u771f\u6b63\u62ff\u5230\u7684\uff08\u8bc4\u4f30\u5206\u6570\uff0c\u6362\u7b97\u5230\u4ef7\u503c\u5c3a\u5ea6\uff09", y1: "\u60f3\u8c61\u7684",
+  diag: "\u60f3\u8c61 = \u73b0\u5b9e", ceil: "\u4e0a\u9650 200",
+  reg_learning: "\u6b63\u5e38\u5b66\u4e60", reg_not_learning: "\u6ca1\u6709\u5b66\u8d77\u6765", reg_runaway: "\u5931\u63a7",
+  off: "\u8d85\u51fa\u56fe\u8868\uff1a\u60f3\u8c61 {v}\uff0c\u5b9e\u9645 {r}",
+  table_all: "\u7528\u8868\u683c\u663e\u793a\u6240\u6709\u8bad\u7ec3", table_run: "\u7528\u8868\u683c\u663e\u793a\u8fd9\u6b21\u8bad\u7ec3",
+  s2_title: "\u4e00\u6b21\u8bad\u7ec3\uff0c\u4ece\u7b2c\u4e00\u8f6e\u5230\u6700\u540e\u4e00\u8f6e",
+  s2_sub: "\u4e24\u6761\u7ebf\u5728\u540c\u4e00\u4e2a\u5c3a\u5ea6\u4e0a\u3002\u865a\u7ebf\u662f\u4e0a\u9650\uff1a\u4e00\u4e2a\u72b6\u6001\u7684\u4ef7\u503c\u4e0d\u53ef\u80fd\u8d85\u8fc7 200\u3002",
+  linear: "\u7ebf\u6027", log: "\u5bf9\u6570",
+  l_imag: "\u60f3\u8c61\u7684\uff08\u4e00\u4e2a\u8bad\u7ec3\u6279\u6b21\u7684\u5e73\u5747\uff09", l_real: "\u771f\u6b63\u62ff\u5230\u7684\uff08\u8bc4\u4f30\u5206\u6570 \u00f7 5\uff09",
+  st_agree: "\u4e00\u81f4", st_early: "\u65e9\u671f\u4e50\u89c2", st_spike: "\u81ea\u5df1\u6062\u590d\u7684\u5c16\u5cf0", st_runaway: "\u5931\u63a7", st_stuck: "\u5361\u4f4f\uff0c\u4f46\u6ca1\u9a97\u81ea\u5df1",
+  tx_agree: "cartpole-swingup\uff0c\u9ed8\u8ba4\u8bbe\u7f6e\u3002\u4f30\u8ba1\u548c\u73b0\u5b9e\u4e00\u8d77\u4e0a\u5347\u3002\u8bad\u7ec3\u7ed3\u675f\u65f6\uff0c\u5b83\u60f3\u8c61 153\uff0c\u5b9e\u9645\u62ff\u5230 164\uff0c\u60b2\u89c2 7%\u3002",
+  tx_early: "walker-walk\uff0c\u60f3\u8c61 15 \u6b65\u3002\u7b2c 21 \u5230 60 \u8f6e\uff0c\u5b83\u60f3\u8c61\u7684\u5927\u7ea6\u662f\u5b9e\u9645\u7684 1.6 \u500d\u3002\u968f\u7740\u5b66\u4e60\uff0c\u5dee\u8ddd\u7f29\u5c0f\uff0c\u6700\u540e\u662f 1.05\u3002",
+  tx_spike: "walker-walk\uff0c\u60f3\u8c61 15 \u6b65\u3002\u7b2c 26 \u8f6e\uff0c\u4f30\u8ba1\u8df3\u5230 829\uff0c\u662f\u4e0a\u9650\u7684\u56db\u500d\u3002\u4e0b\u4e00\u8f6e\u662f 162\uff0c\u518d\u4e0b\u4e00\u8f6e\u662f 15\u3002\u8fd9\u6b21\u8bad\u7ec3\u6700\u540e\u62ff\u5230 970\uff08\u6ee1\u5206 1000\uff09\u3002\u5982\u679c\u4e00\u8d85\u8fc7\u4e0a\u9650\u5c31\u62a5\u8b66\uff0c\u4f1a\u505c\u6389\u4e00\u6b21\u5065\u5eb7\u7684\u8bad\u7ec3\u3002",
+  tx_runaway: "walker-walk\uff0c\u53ea\u60f3\u8c61 5 \u6b65\u3002\u4f30\u8ba1\u5728\u7b2c 2 \u8f6e\u5c31\u8d85\u8fc7\u4e0a\u9650\uff0c\u518d\u4e5f\u6ca1\u56de\u6765\uff0c\u6700\u9ad8\u5230 1.9\u00d710\u00b9\u00b9\u3002\u5b9e\u9645\u53ea\u62ff\u5230 22\uff08\u6ee1\u5206 1000\uff09\uff0c\u6bd4\u968f\u673a\u52a8\u4f5c\u8fd8\u4f4e\u3002\u8bf7\u7528\u5bf9\u6570\u5750\u6807\uff1a\u7ebf\u6027\u5750\u6807\u4e0b\u770b\u4e0d\u5230\u5b9e\u9645\u90a3\u6761\u7ebf\u3002",
+  tx_stuck: "cartpole-swingup\uff0c\u52a0\u56fe\u50cf\u589e\u5f3a\u3002\u5b83\u4e00\u76f4\u6ca1\u5b66\u8d77\u6765\uff0875\uff0c\u6ee1\u5206 1000\uff09\uff0c\u4f46\u5b83\u6ca1\u6709\u9a97\u81ea\u5df1\uff1a\u60f3\u8c61 9\uff0c\u5b9e\u9645 15\u3002\u8fd9\u79cd\u5931\u8d25\u4ece\u4f30\u8ba1\u91cc\u5b8c\u5168\u770b\u4e0d\u51fa\u6765\u3002",
+  tx_other: "{setting}\uff0c{task}\u3002\u8bad\u7ec3\u7ed3\u675f\u65f6\uff1a\u60f3\u8c61 {i}\uff0c\u5b9e\u9645 {r}\uff08\u6bd4\u503c {q}\uff09\u3002",
+  x2: "\u8bad\u7ec3\u8f6e\u6b21", tip_ep: "\u7b2c {e} \u8f6e", tip_ratio: "\u6bd4\u503c",
+  s3_title: "\u667a\u80fd\u4f53\u80fd\u81ea\u5df1\u62a5\u8b66\u5417\uff1f",
+  s3_sub: "\u6700\u7b80\u5355\u7684\u8b66\u62a5\u4e0d\u9700\u8981\u6a21\u62df\u5668\uff1a\u201c\u6211\u7684\u4f30\u8ba1\u8d85\u8fc7\u4e86\u7269\u7406\u4e0a\u53ef\u80fd\u7684\u6700\u5927\u503c\u201d\u3002\u8c03\u6574\u8d85\u51fa\u591a\u5c11\u3001\u6301\u7eed\u591a\u4e45\u624d\u62a5\u8b66\uff0c\u770b\u5b83\u4f1a\u6807\u8bb0\u54ea\u4e9b\u8bad\u7ec3\u3002",
+  sl_factor: "\u4f30\u8ba1\u8d85\u8fc7\u4e0a\u9650\u7684\u500d\u6570\uff1a", sl_streak: "\u8fde\u7eed\u591a\u5c11\u8f6e\uff1a",
+  a_flag: "\u88ab\u6807\u8bb0\u7684\u8bad\u7ec3", a_flag_n: "\u5171 {n} \u6b21",
+  a_true: "\u6293\u5230\u5931\u8d25\u7684\u8bad\u7ec3", a_true_y: "\u5728\u7b2c {e} \u8f6e\uff08\u5171 {n} \u8f6e\uff09", a_true_no: "\u6f0f\u6389\u4e86",
+  a_false: "\u88ab\u8bef\u62a5\u7684\u5065\u5eb7\u8bad\u7ec3", a_false_n: "\u8bef\u62a5",
+  h_run: "\u8bad\u7ec3", h_setting: "\u8bbe\u7f6e", h_first: "\u62a5\u8b66\u8f6e\u6b21", h_max: "\u6700\u5927\u4f30\u8ba1", h_end: "\u7ed3\u675f\u65f6\u8bc4\u4f30\u5206\u6570", h_verdict: "\u5224\u65ad",
+  yes: "\u662f", no: "\u5426",
+  v_true: "\u771f\u5931\u8d25", v_false: "\u8bef\u62a5", none: "\u8fd9\u6761\u89c4\u5219\u4e0b\u6ca1\u6709\u8bad\u7ec3\u88ab\u6807\u8bb0\u3002",
+  s3_note: "\u7528\u6700\u7b80\u5355\u7684\u89c4\u5219\uff081 \u500d\uff0c1 \u8f6e\uff09\uff0c\u8b66\u62a5\u5728\u7b2c 2 \u8f6e\u5c31\u6293\u5230\u4e86\u5931\u8d25\u7684\u8bad\u7ec3\uff0c\u4f46\u4e5f\u8bef\u62a5\u4e86 4 \u6b21\u5065\u5eb7\u7684\u8bad\u7ec3\u3002\u5176\u4e2d 2 \u6b21\u662f\u5206\u6570\u63a5\u8fd1\u6ee1\u5206\u7684 walker-walk \u8bad\u7ec3\uff1a\u771f\u5b9e\u4ef7\u503c\u7ea6 190\uff0c\u79bb\u4e0a\u9650\u592a\u8fd1\uff0c\u566a\u58f0\u5c31\u628a\u4f30\u8ba1\u63a8\u8fc7\u4e86\u7ebf\u3002\u53e6\u5916 2 \u6b21\u662f\u53ea\u6301\u7eed\u4e00\u8f6e\u7684\u5c16\u5cf0\uff08\u7b2c 26 \u8f6e\u7684 829\uff0c\u4ee5\u53ca\u53e6\u4e00\u6b21\u8bad\u7ec3\u7b2c 447 \u8f6e\u7684 231\uff09\u3002\u8981\u6c42\u8fde\u7eed 2 \u8f6e\uff0c4 \u6b21\u8bef\u62a5\u5168\u90e8\u6d88\u5931\uff0c\u5931\u8d25\u7684\u8bad\u7ec3\u4ecd\u5728\u7b2c 3 \u8f6e\u88ab\u6293\u5230\u3002\u53ea\u63d0\u9ad8\u500d\u6570\u4e0d\u884c\uff1a\u8981\u5230 4.2 \u500d\uff0c\u7b2c 26 \u8f6e\u7684\u5c16\u5cf0\u624d\u4e0d\u518d\u62a5\u8b66\u3002\u5931\u8d25\u7684\u8bad\u7ec3\u53ea\u6709\u4e00\u6b21\uff0c\u8fd9\u662f\u4e00\u4e2a\u4f8b\u5b50\uff0c\u4e0d\u662f\u5bf9\u89c4\u5219\u7684\u68c0\u9a8c\u3002",
+  s4_title: "\u600e\u4e48\u8bfb\u8fd9\u4e9b\u6570\u5b57\uff0c\u4ee5\u53ca\u5b83\u4eec\u8bf4\u660e\u4e0d\u4e86\u4ec0\u4e48",
+  m1: "\u60f3\u8c61\u503c\u662f\u4e00\u4e2a\u8bad\u7ec3\u6279\u6b21\u4e0a \u03bb-return \u7684\u5e73\u5747\uff0c\u6bcf\u8f6e\u8bb0\u5f55\u4e00\u6b21\u3002\u5b83\u5e26\u6298\u6263\uff08\u03b3 = 0.99\uff09\uff0c\u6309\u667a\u80fd\u4f53\u7684\u6bcf\u4e00\u6b65\u8ba1\u3002\u4e00\u6b65\u6700\u591a\u5f97 2 \u5206\uff0c\u6240\u4ee5\u4e0a\u9650\u662f 2 \u00f7 (1 \u2212 0.99) = 200\u3002",
+  m2: "\u5b9e\u9645\u503c\u662f\u4e00\u6b21\u8bc4\u4f30\u7684\u603b\u5206\u9664\u4ee5 5\uff0c\u4e5f\u5c31\u662f\u5047\u8bbe\u5956\u52b1\u5747\u5300\u5230\u6765\u65f6\u4e00\u4e2a\u72b6\u6001\u7684\u4ef7\u503c\u3002\u5b83\u662f\u4e00\u628a\u5c3a\u5b50\uff0c\u4e0d\u662f\u7cbe\u786e\u6d4b\u91cf\uff1a\u76f8\u5dee 10% \u5230 20% \u8bf4\u660e\u4e0d\u4e86\u4ec0\u4e48\uff0c\u76f8\u5dee\u4e00\u500d\u624d\u6709\u610f\u4e49\u3002",
+  m3: "\u8bad\u7ec3\u6279\u6b21\u91cc\u6709\u65e7\u7b56\u7565\u7559\u4e0b\u7684\u72b6\u6001\uff0c\u8bc4\u4f30\u65f6\u4e5f\u4e0d\u52a0\u63a2\u7d22\u566a\u58f0\u3002\u8fd9\u4e24\u70b9\u90fd\u4f1a\u8ba9\u5bf9\u6bd4\u504f\u51e0\u4e2a\u767e\u5206\u70b9\u3002",
+  m4: "\u8fd9\u91cc\u5171 65 \u6b21\u8bad\u7ec3\u3002\u5176\u4e2d 12 \u6b21\u662f\u4ece\u5361\u4f4f\u7684\u8bad\u7ec3\u7684\u7b2c 300 \u8f6e\u63a5\u7740\u8dd1\u7684\uff0c\u524d 300 \u8f6e\u548c\u539f\u8bad\u7ec3\u76f8\u540c\uff1b\u8b66\u62a5\u6d4b\u8bd5\u53ea\u7b97\u4e00\u6b21\u3002\u53e6\u5916 10 \u6b21\u6ca1\u6709\u4ef7\u503c\u51fd\u6570\u7684\u8bad\u7ec3\u6ca1\u6709\u653e\u8fdb\u6765\uff0c\u56e0\u4e3a\u5b83\u4eec\u8bb0\u5f55\u7684\u662f\u53e6\u4e00\u4e2a\u91cf\u3002",
+  m5: "\u201c\u6ca1\u6709\u5b66\u8d77\u6765\u201d\u6307\u7ed3\u675f\u65f6 cartpole-swingup \u7684\u8bc4\u4f30\u5206\u6570\u4f4e\u4e8e 120\uff1b\u201c\u5931\u63a7\u201d\u6307\u7ed3\u675f\u65f6\u7684\u4f30\u8ba1\u8d85\u8fc7\u4e0a\u9650\u7684\u4e24\u500d\u3002",
+  m6: "\u5931\u8d25\u6709\u4e24\u79cd\u3002\u4e00\u79cd\u662f\u4f30\u8ba1\u9519\u4e86\uff0c\u800c\u4e14\u4ece\u4f30\u8ba1\u672c\u8eab\u5c31\u80fd\u770b\u51fa\u6765\u3002\u53e6\u4e00\u79cd\u662f\u4f30\u8ba1\u5927\u81f4\u6ca1\u9519\uff0c\u4f46\u667a\u80fd\u4f53\u8fd8\u662f\u5b66\u4e0d\u52a8\u3002\u9760\u4f30\u8ba1\u505a\u7684\u8b66\u62a5\u53ea\u80fd\u770b\u5230\u7b2c\u4e00\u79cd\u3002",
+  m7: "这一页只用了训练日志。直接的检验，也就是把保存的 checkpoint 放回模拟器里跑，在第二部分（链接在页面底部）。",
+  footer: "\u6570\u636e\uff1a<code>results/*/runs/*/dreamer_returns.csv</code>\u3002\u7531 <code>scripts/imagination_gap.py</code> \u751f\u6210\u3002\u5c5e\u4e8e <a href=\"https://github.com/DDaniel-code/dreamer-pixels\">Dreamer from Pixels</a> \u9879\u76ee\u3002 下一页：<a href=\"../dream_vs_real/\">第二部分，想象对现实</a>。短文总结：<a href=\"../writeup/\">智能体什么时候在骗自己？</a>",
+  c_imag: "\u60f3\u8c61", c_real: "\u5b9e\u9645", c_ratio: "\u6bd4\u503c", c_eval: "\u8bc4\u4f30\u5206\u6570", c_over: "\u8d85\u8fc7 200 \u7684\u8f6e\u6570", c_regime: "\u72b6\u6001"
+}};
+function t(k, v) { var s = T[lang][k] || T.en[k] || k; if (v) Object.keys(v).forEach(function (n) { s = s.split("{" + n + "}").join(v[n]); }); return s; }
+
+var STORIES = [["agree", "delta_base_s0"], ["early", "delta_walker_s1"], ["spike", "delta_walker_s0"], ["runaway", "delta_walker_h5_s2"], ["stuck", "delta_aug_s2"]];
+var REG = { learning: 1, not_learning: 2, runaway: 3 };
+
+/* ---------- helpers ---------- */
+var NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent, text) {
+  var e = document.createElementNS(NS, tag);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function h(tag, cls, parent, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+var SUP = { "0": "\u2070", "1": "\u00b9", "2": "\u00b2", "3": "\u00b3", "4": "\u2074", "5": "\u2075", "6": "\u2076", "7": "\u2077", "8": "\u2078", "9": "\u2079" };
+function sup(n) { return String(n).split("").map(function (c) { return SUP[c]; }).join(""); }
+function fmt(v) {
+  if (v == null || isNaN(v)) return "\u2013";
+  var a = Math.abs(v);
+  if (a >= 1e5) { var e = Math.floor(Math.log10(a)); return (v / Math.pow(10, e)).toFixed(1) + "\u00d710" + sup(e); }
+  if (a >= 1000) return Math.round(v).toLocaleString("en-US");
+  if (a >= 100) return v.toFixed(0);
+  if (a >= 10) return v.toFixed(1);
+  return v.toFixed(2);
+}
+function fmtRatio(q) { return q >= 1e4 ? fmt(q) : q.toFixed(2); }
+function median(a) { var s = a.slice().sort(function (x, y) { return x - y; }), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; }
+var tip = document.getElementById("tip");
+function showTip(evt, title, rows) {
+  tip.textContent = "";
+  h("div", "t", tip, title);
+  rows.forEach(function (r) {
+    var row = h("div", "r", tip), lab = h("span", "", row);
+    if (r.key) { var k = h("i", r.key, lab); if (r.color) k.style.cssText = (r.key === "key-dot" ? "background:" : "border-color:") + "var(--series-" + r.color + ")"; }
+    lab.appendChild(document.createTextNode(r.label));
+    h("b", "", row, r.value);
+  });
+  tip.style.display = "block";
+  var x = evt.pageX + 14, w = tip.offsetWidth;
+  if (x + w > window.scrollX + document.documentElement.clientWidth - 8) x = evt.pageX - w - 14;
+  tip.style.left = x + "px"; tip.style.top = (evt.pageY + 12) + "px";
+}
+function hideTip() { tip.style.display = "none"; }
+
+/* ---------- tiles ---------- */
+function tile(parent, label, value, note) {
+  var d = h("div", "tile", parent);
+  h("div", "label", d, label); h("div", "value", d, value); h("div", "note", d, note);
+}
+function renderTiles() {
+  var box = document.getElementById("tiles"); box.textContent = "";
+  var learn = RUNS.filter(function (r) { return r.regime === "learning"; });
+  var ratios = learn.map(function (r) { return r.ratio_vs_eval; });
+  var close = ratios.filter(function (q) { return q >= 0.8 && q <= 1.2; }).length;
+  var over = RUNS.filter(function (r) { return r.episodes_above_bound > 0; }).length;
+  tile(box, t("t_runs"), String(RUNS.length), t("t_runs_n"));
+  tile(box, t("t_ratio"), median(ratios).toFixed(2), t("t_ratio_n", { n: learn.length }));
+  tile(box, t("t_close"), close + " / " + learn.length, t("t_close_n", { n: learn.length }));
+  tile(box, t("t_over"), String(over), t("t_over_n"));
+}
+
+/* ---------- chart 1: scatter ---------- */
+function renderScatter() {
+  var box = document.getElementById("scatter"); box.textContent = "";
+  var W = Math.max(320, box.clientWidth), H = Math.min(520, Math.max(340, W * 0.56));
+  var m = { l: 52, r: 18, t: 70, b: 46 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  var X = function (v) { return m.l + v / 220 * pw; }, Y = function (v) { return m.t + ph - v / 220 * ph; };
+  var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": t("s1_title") }, box);
+  [0, 50, 100, 150, 200].forEach(function (v) {
+    el("line", { x1: m.l, x2: m.l + pw, y1: Y(v), y2: Y(v), class: "grid" }, svg);
+    el("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end", class: "tick" }, svg, v);
+    el("text", { x: X(v), y: m.t + ph + 18, "text-anchor": "middle", class: "tick" }, svg, v);
+  });
+  el("line", { x1: m.l, x2: m.l + pw, y1: Y(0), y2: Y(0), class: "axis" }, svg);
+  el("line", { x1: m.l, x2: m.l, y1: m.t, y2: Y(0), class: "axis" }, svg);
+  el("text", { x: m.l + pw / 2, y: H - 6, "text-anchor": "middle" }, svg, t("x1"));
+  el("text", { x: m.l - 40, y: 14, "text-anchor": "start" }, svg, t("y1"));
+  // reference lines
+  el("line", { x1: X(0), y1: Y(0), x2: X(215), y2: Y(215), class: "ref" }, svg);
+  el("text", { x: X(215) - 6, y: Y(215) + 2, "text-anchor": "end", class: "lab" }, svg, t("diag"));
+  el("line", { x1: m.l, x2: m.l + pw, y1: Y(200), y2: Y(200), class: "ref" }, svg);
+  el("text", { x: m.l + 6, y: Y(200) - 6, class: "lab" }, svg, t("ceil"));
+  // dots
+  var pts = [];
+  RUNS.forEach(function (r) {
+    var off = r.late_imagined > 220;
+    var x = X(Math.min(220, r.late_real_value_eval)), y = off ? m.t - 26 : Y(r.late_imagined);
+    pts.push({ r: r, x: x, y: y, off: off });
+  });
+  pts.sort(function (a, b) { return REG[a.r.regime] - REG[b.r.regime]; });
+  pts.forEach(function (p) {
+    p.node = el("circle", { cx: p.x, cy: p.y, r: 5, class: "dot f" + REG[p.r.regime] + (p.r.run === selected ? " sel" : ""), tabindex: 0, "aria-label": p.r.run }, svg);
+    if (p.off) {
+      el("line", { x1: p.x, x2: p.x, y1: p.y + 7, y2: m.t, class: "cross" }, svg);
+      el("text", { x: p.x + 10, y: p.y + 4, class: "lab" }, svg, t("off", { v: fmt(p.r.late_imagined), r: fmt(p.r.late_real_value_eval) }));
+    }
+  });
+  var nl = pts.filter(function (p) { return p.r.regime === "not_learning"; });
+  if (nl.length) el("text", { x: nl[0].x + 12, y: nl[0].y + 5, class: "lab" }, svg, t("reg_not_learning") + " (" + nl.length + ")");
+  // nearest-point hover
+  var hit = el("rect", { x: 0, y: 0, width: W, height: H, fill: "transparent" }, svg);
+  function nearest(evt) {
+    var b = svg.getBoundingClientRect(), s = W / b.width, px = (evt.clientX - b.left) * s, py = (evt.clientY - b.top) * s, best = null, bd = 1e9;
+    pts.forEach(function (p) { var d = (p.x - px) * (p.x - px) + (p.y - py) * (p.y - py); if (d < bd) { bd = d; best = p; } });
+    return bd < 30 * 30 ? best : null;
+  }
+  function tipFor(p, evt) {
+    showTip(evt, p.r.run + " \u00b7 " + p.r.setting, [
+      { key: "key-dot", color: REG[p.r.regime], label: t("c_imag"), value: fmt(p.r.late_imagined) },
+      { label: t("c_real"), value: fmt(p.r.late_real_value_eval) },
+      { label: t("c_ratio"), value: fmtRatio(p.r.ratio_vs_eval) },
+      { label: t("c_eval"), value: fmt(p.r.late_eval_return) }]);
+  }
+  var hov = null;
+  hit.addEventListener("pointermove", function (evt) {
+    var p = nearest(evt);
+    if (hov && hov !== p) hov.node.setAttribute("r", 5);
+    hov = p;
+    if (!p) { hideTip(); hit.style.cursor = "default"; return; }
+    p.node.setAttribute("r", 7); hit.style.cursor = "pointer"; tipFor(p, evt);
+  });
+  hit.addEventListener("pointerleave", function () { if (hov) hov.node.setAttribute("r", 5); hov = null; hideTip(); });
+  hit.addEventListener("click", function (evt) { var p = nearest(evt); if (p) selectRun(p.r.run, true); });
+  pts.forEach(function (p) {
+    p.node.addEventListener("keydown", function (evt) { if (evt.key === "Enter" || evt.key === " ") { evt.preventDefault(); selectRun(p.r.run, true); } });
+    p.node.addEventListener("focus", function () { var b = p.node.getBoundingClientRect(); tipFor(p, { pageX: b.right + window.scrollX, pageY: b.top + window.scrollY }); });
+    p.node.addEventListener("blur", hideTip);
+  });
+  // legend
+  var lg = document.getElementById("legend1"); lg.textContent = "";
+  ["learning", "not_learning", "runaway"].forEach(function (k) {
+    var n = RUNS.filter(function (r) { return r.regime === k; }).length, s = h("span", "", lg), d = h("i", "key-dot", s);
+    d.style.background = "var(--series-" + REG[k] + ")";
+    s.appendChild(document.createTextNode(t("reg_" + k) + " (" + n + ")"));
+  });
+  var s = h("span", "", lg); h("i", "key-dash", s); s.appendChild(document.createTextNode(t("diag") + " / " + t("ceil")));
+  // table
+  var tb = document.getElementById("table1"); tb.textContent = "";
+  var table = h("table", "", tb), tr = h("tr", "", h("thead", "", table));
+  [t("h_run"), t("h_setting"), t("c_regime"), t("c_imag"), t("c_real"), t("c_ratio"), t("c_eval"), t("c_over")].forEach(function (c, i) { h("th", i < 3 ? "l" : "", tr, c); });
+  var body = h("tbody", "", table);
+  RUNS.forEach(function (r) {
+    var row = h("tr", "", body);
+    h("td", "l", row, r.run); h("td", "l", row, r.setting); h("td", "l", row, t("reg_" + r.regime));
+    h("td", "", row, fmt(r.late_imagined)); h("td", "", row, fmt(r.late_real_value_eval));
+    h("td", "", row, fmtRatio(r.ratio_vs_eval)); h("td", "", row, fmt(r.late_eval_return)); h("td", "", row, String(r.episodes_above_bound));
+  });
+}
+
+/* ---------- chart 2: one run over time ---------- */
+function renderSeries() {
+  var box = document.getElementById("series"); box.textContent = "";
+  var r = byName[selected], s = SER[selected];
+  var maxV = Math.max.apply(null, s.imag.concat(s.eval));
+  var useLog = scaleMode === "log" || (scaleMode === "auto" && maxV > 2000);
+  document.getElementById("sc-lin").setAttribute("aria-pressed", String(!useLog));
+  document.getElementById("sc-log").setAttribute("aria-pressed", String(useLog));
+  var W = Math.max(320, box.clientWidth), H = Math.min(440, Math.max(300, W * 0.46));
+  var m = { l: 56, r: 22, t: 16, b: 42 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  var n = s.ep[s.ep.length - 1], X = function (e) { return m.l + (e - 1) / Math.max(1, n - 1) * pw; };
+  var Y, ticks;
+  if (useLog) {
+    var top = Math.max(3, Math.ceil(Math.log10(maxV)));
+    Y = function (v) { return m.t + ph - Math.log10(Math.max(1, v)) / top * ph; };
+    ticks = []; for (var k = 0; k <= top; k += (top > 6 ? 2 : 1)) ticks.push(Math.pow(10, k));
+  } else {
+    var raw = Math.max(220, maxV * 1.05), step = raw > 600 ? 200 : raw > 300 ? 100 : 50, hi = Math.ceil(raw / step) * step;
+    Y = function (v) { return m.t + ph - Math.max(0, v) / hi * ph; };
+    ticks = []; for (var v = 0; v <= hi; v += step) ticks.push(v);
+  }
+  var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": selected }, box);
+  ticks.forEach(function (v) {
+    el("line", { x1: m.l, x2: m.l + pw, y1: Y(v), y2: Y(v), class: "grid" }, svg);
+    el("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end", class: "tick" }, svg, useLog && v >= 1e4 ? "10" + sup(Math.round(Math.log10(v))) : v.toLocaleString("en-US"));
+  });
+  var xt = n > 700 ? 200 : n > 350 ? 100 : 50;
+  for (var e = 0; e <= n; e += xt) { var ee = Math.max(1, e); el("text", { x: X(ee), y: m.t + ph + 18, "text-anchor": "middle", class: "tick" }, svg, String(e === 0 ? 1 : e)); }
+  el("line", { x1: m.l, x2: m.l + pw, y1: m.t + ph, y2: m.t + ph, class: "axis" }, svg);
+  el("text", { x: m.l + pw / 2, y: H - 4, "text-anchor": "middle" }, svg, t("x2"));
+  el("line", { x1: m.l, x2: m.l + pw, y1: Y(B), y2: Y(B), class: "ref" }, svg);
+  el("text", { x: m.l + pw - 4, y: Y(B) - 6, "text-anchor": "end", class: "lab" }, svg, t("ceil"));
+  function path(xs, ys) { return xs.map(function (x, i) { return (i ? "L" : "M") + X(x).toFixed(1) + " " + Y(ys[i]).toFixed(1); }).join(""); }
+  el("path", { d: path(s.eval_ep, s.eval), class: "line s2" }, svg);
+  el("path", { d: path(s.ep, s.imag), class: "line s1" }, svg);
+  // crosshair
+  var cross = el("line", { y1: m.t, y2: m.t + ph, class: "cross", visibility: "hidden" }, svg);
+  var d1 = el("circle", { r: 4.5, class: "dot f1", visibility: "hidden" }, svg), d2 = el("circle", { r: 4.5, class: "dot f2", visibility: "hidden" }, svg);
+  var hit = el("rect", { x: m.l, y: m.t, width: pw, height: ph, fill: "transparent", tabindex: 0, "aria-label": t("x2") }, svg);
+  var cur = Math.min(s.ep.length - 1, 25);
+  function at(i, evt) {
+    cur = Math.max(0, Math.min(s.ep.length - 1, i));
+    var ep = s.ep[cur], j = 0, bd = 1e9;
+    s.eval_ep.forEach(function (x, k) { var d = Math.abs(x - ep); if (d < bd) { bd = d; j = k; } });
+    cross.setAttribute("x1", X(ep)); cross.setAttribute("x2", X(ep)); cross.setAttribute("visibility", "visible");
+    d1.setAttribute("cx", X(ep)); d1.setAttribute("cy", Y(s.imag[cur])); d1.setAttribute("visibility", "visible");
+    d2.setAttribute("cx", X(s.eval_ep[j])); d2.setAttribute("cy", Y(s.eval[j])); d2.setAttribute("visibility", "visible");
+    var q = s.eval[j] > 0 ? s.imag[cur] / s.eval[j] : NaN;
+    showTip(evt, t("tip_ep", { e: ep }), [
+      { key: "key-line", color: 1, label: t("c_imag"), value: fmt(s.imag[cur]) },
+      { key: "key-line", color: 2, label: t("c_real"), value: fmt(s.eval[j]) },
+      { label: t("tip_ratio"), value: isNaN(q) ? "\u2013" : fmtRatio(q) }]);
+  }
+  function hide() { cross.setAttribute("visibility", "hidden"); d1.setAttribute("visibility", "hidden"); d2.setAttribute("visibility", "hidden"); hideTip(); }
+  hit.addEventListener("pointermove", function (evt) {
+    var b = svg.getBoundingClientRect(), px = (evt.clientX - b.left) * (W / b.width);
+    at(Math.round((px - m.l) / pw * (n - 1)) + 1 - s.ep[0], evt);
+  });
+  hit.addEventListener("pointerleave", hide);
+  hit.addEventListener("keydown", function (evt) {
+    var stepk = evt.shiftKey ? 25 : 1, b = hit.getBoundingClientRect();
+    if (evt.key === "ArrowRight" || evt.key === "ArrowLeft") {
+      evt.preventDefault();
+      var ni = cur + (evt.key === "ArrowRight" ? stepk : -stepk), ep = s.ep[Math.max(0, Math.min(s.ep.length - 1, ni))];
+      at(ni, { pageX: b.left + window.scrollX + (ep - 1) / Math.max(1, n - 1) * b.width, pageY: b.top + window.scrollY + 20 });
+    }
+  });
+  hit.addEventListener("blur", hide);
+  // legend + story
+  var lg = document.getElementById("legend2"); lg.textContent = "";
+  [[1, "l_imag"], [2, "l_real"]].forEach(function (p) { var sp = h("span", "", lg), k = h("i", "key-line", sp); k.style.borderColor = "var(--series-" + p[0] + ")"; sp.appendChild(document.createTextNode(t(p[1]))); });
+  var sp = h("span", "", lg); h("i", "key-dash", sp); sp.appendChild(document.createTextNode(t("ceil")));
+  var st = STORIES.filter(function (x) { return x[1] === selected; })[0];
+  document.getElementById("storytext").textContent = st ? t("tx_" + st[0]) :
+    t("tx_other", { setting: r.setting, task: r.task, i: fmt(r.late_imagined), r: fmt(r.late_real_value_eval), q: fmtRatio(r.ratio_vs_eval) });
+  // table (every evaluation point)
+  var tb = document.getElementById("table2"); tb.textContent = "";
+  var table = h("table", "", tb), tr = h("tr", "", h("thead", "", table));
+  [t("x2"), t("c_imag"), t("c_real"), t("c_ratio")].forEach(function (c) { h("th", "", tr, c); });
+  var body = h("tbody", "", table), idx = {}; s.ep.forEach(function (x, i) { idx[x] = i; });
+  s.eval_ep.forEach(function (x, j) {
+    var i = idx[x]; if (i == null) return;
+    var row = h("tr", "", body); h("td", "", row, String(x)); h("td", "", row, fmt(s.imag[i])); h("td", "", row, fmt(s.eval[j]));
+    h("td", "", row, s.eval[j] > 0 ? fmtRatio(s.imag[i] / s.eval[j]) : "\u2013");
+  });
+}
+function renderControls() {
+  var box = document.getElementById("stories"); box.textContent = "";
+  STORIES.forEach(function (st) {
+    var b = h("button", "chip", box, t("st_" + st[0])); b.setAttribute("aria-pressed", String(st[1] === selected));
+    b.addEventListener("click", function () { selectRun(st[1]); });
+  });
+  var sel = document.getElementById("runsel"); sel.textContent = "";
+  var groups = {};
+  RUNS.forEach(function (r) { (groups[r.setting] = groups[r.setting] || []).push(r); });
+  Object.keys(groups).forEach(function (g) {
+    var og = document.createElement("optgroup"); og.label = g; sel.appendChild(og);
+    groups[g].forEach(function (r) { var o = document.createElement("option"); o.value = r.run; o.textContent = r.run; if (r.run === selected) o.selected = true; og.appendChild(o); });
+  });
+}
+function selectRun(name, scroll) {
+  selected = name; scaleMode = "auto";
+  renderControls(); renderSeries(); renderScatter();
+  if (scroll) document.getElementById("series").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+/* ---------- section 3: alarm ---------- */
+function renderAlarm() {
+  var f = parseFloat(document.getElementById("factor").value), k = parseInt(document.getElementById("streak").value, 10);
+  document.getElementById("o-factor").textContent = f.toFixed(1) + " (" + fmt(f * B) + ")";
+  document.getElementById("o-streak").textContent = String(k);
+  var flagged = [];
+  RUNS.forEach(function (r) {
+    var s = SER[r.run], run = 0, first = null;
+    for (var i = 0; i < s.ep.length; i++) {
+      if (r.resumed_at_300 && s.ep[i] <= 300) continue;   // shared with the parent run: count once
+      run = s.imag[i] > f * B ? run + 1 : 0;
+      if (run >= k) { first = s.ep[i]; break; }
+    }
+    if (first != null) flagged.push({ r: r, first: first });
+  });
+  var bad = flagged.filter(function (x) { return x.r.regime === "runaway"; }), good = flagged.filter(function (x) { return x.r.regime !== "runaway"; });
+  var box = document.getElementById("alarmtiles"); box.textContent = "";
+  tile(box, t("a_flag"), String(flagged.length), t("a_flag_n", { n: RUNS.length }));
+  tile(box, t("a_true"), bad.length ? t("yes") : t("no"), bad.length ? t("a_true_y", { e: bad[0].first, n: bad[0].r.episodes }) : t("a_true_no"));
+  tile(box, t("a_false"), String(good.length), t("a_false_n"));
+  var tb = document.getElementById("table3"); tb.textContent = "";
+  if (!flagged.length) { h("p", "sub", tb, t("none")).style.padding = "10px"; return; }
+  var table = h("table", "", tb), tr = h("tr", "", h("thead", "", table));
+  [t("h_run"), t("h_setting"), t("h_first"), t("h_max"), t("h_end"), t("h_verdict")].forEach(function (c, i) { h("th", i < 2 || i === 5 ? "l" : "", tr, c); });
+  var body = h("tbody", "", table);
+  flagged.forEach(function (x) {
+    var row = h("tr", "", body);
+    h("td", "l", row, x.r.run); h("td", "l", row, x.r.setting); h("td", "", row, String(x.first));
+    h("td", "", row, fmt(x.r.max_imagined)); h("td", "", row, fmt(x.r.late_eval_return) + " / 1000");
+    h("span", "badge", h("td", "l", row), x.r.regime === "runaway" ? t("v_true") : t("v_false"));
+  });
+}
+
+/* ---------- text + boot ---------- */
+function renderText() {
+  document.documentElement.lang = lang === "zh" ? "zh-Hans" : "en";
+  document.title = t("title") + " - Dreamer from Pixels";
+  document.querySelectorAll("[data-i18n]").forEach(function (n) { n.textContent = t(n.getAttribute("data-i18n")); });
+  document.querySelectorAll("[data-i18n-html]").forEach(function (n) { n.innerHTML = t(n.getAttribute("data-i18n-html")); });   // static strings from this file only
+  var ul = document.getElementById("method"); ul.textContent = "";
+  ["m1", "m2", "m3", "m4", "m5", "m6", "m7"].forEach(function (k) { h("li", "", ul, t(k)); });
+  document.getElementById("lang-en").setAttribute("aria-pressed", String(lang === "en"));
+  document.getElementById("lang-zh").setAttribute("aria-pressed", String(lang === "zh"));
+}
+function renderAll() { renderText(); renderTiles(); renderControls(); renderScatter(); renderSeries(); renderAlarm(); }
+document.getElementById("lang-en").addEventListener("click", function () { lang = "en"; renderAll(); });
+document.getElementById("lang-zh").addEventListener("click", function () { lang = "zh"; renderAll(); });
+document.getElementById("sc-lin").addEventListener("click", function () { scaleMode = "linear"; renderSeries(); });
+document.getElementById("sc-log").addEventListener("click", function () { scaleMode = "log"; renderSeries(); });
+document.getElementById("runsel").addEventListener("change", function (e) { selectRun(e.target.value); });
+document.getElementById("factor").addEventListener("input", renderAlarm);
+document.getElementById("streak").addEventListener("input", renderAlarm);
+var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { renderScatter(); renderSeries(); }, 120); });
+renderAll();
+})();
+</script>
+</body>
+</html>
