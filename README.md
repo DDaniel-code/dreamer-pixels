@@ -2,6 +2,8 @@
 
 A reproduction of Dreamer V1 (Hafner et al., 2020) from pixel observations on the DeepMind Control Suite, for the CMU 11-785 course project. Dreamer learns a world model from images and trains its policy on trajectories imagined inside that model. We wrote our own PyTorch implementation, checked it against the published scores, and then tested which settings matter and why some runs fail to learn.
 
+![Dreamer on one page: episodes from the real environment train a world model (encoder, RSSM, decoder and reward); the value network and the actor learn inside imagined latent states, and the actor then acts in the real environment](docs/overview.svg)
+
 ## Main result
 
 Our implementation reaches the reference implementation's scores at 1M environment steps on both tasks we ran.
@@ -18,6 +20,8 @@ Our implementation reaches the reference implementation's scores at 1M environme
 Tables for every run, the walker-walk curves and a test of the world model's open-loop predictions are in [`results/delta_1m`](results/delta_1m/README.md).
 
 ## System architecture
+
+The drawing at the top is the short version of the agent; the two below show every part.
 
 The agent, as trained:
 
